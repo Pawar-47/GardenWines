@@ -87,6 +87,10 @@ object LevelValidator {
         }
 
         val remaining = HashMap(loopsNeededByKey)
+        val sleeping = level.flowers
+            .filter { it.kind == FlowerKind.SLEEPING }
+            .map { it.coord }
+            .toMutableSet()
         var remainingLoops = level.maxLoops
         var remainingVine = level.vineBudget
 
@@ -102,7 +106,8 @@ object LevelValidator {
                     dewdropsByKey = dewdropsByKey,
                     obstacleKeys = obstacleKeys,
                     remainingLoops = remainingLoops,
-                    remainingVine = remainingVine
+                    remainingVine = remainingVine,
+                    asleepFlowerKeys = sleeping.map { it.key() }.toSet()
                 )
             )
             if (!result.valid) {
@@ -112,6 +117,10 @@ object LevelValidator {
             for (c in result.enclosedUnbloomedFlowers) {
                 val key = c.key()
                 remaining[key] = (remaining[key] ?: 0) - 1
+                // Blooming this flower wakes the sleeping flowers beside it.
+                sleeping.removeAll { sleeper ->
+                    kotlin.math.abs(sleeper.col - c.col) + kotlin.math.abs(sleeper.row - c.row) == 1
+                }
             }
             for (d in result.enclosedDewdrops) {
                 dewdropsByKey[d.coord.key()] = d.copy(collected = true)

@@ -13,6 +13,7 @@ enum class LoopRejectionReason {
     EXCEEDS_VINE_BUDGET,
     NO_LOOPS_REMAINING,
     ENCLOSES_OBSTACLE,
+    ASLEEP_FLOWER,
     NO_NEW_FLOWERS,
     HARMONY_MISMATCH
 }
@@ -49,7 +50,9 @@ data class BoardValidationSnapshot(
     val dewdropsByKey: Map<String, Dewdrop>,
     val obstacleKeys: Set<String>,
     val remainingLoops: Int,
-    val remainingVine: Int
+    val remainingVine: Int,
+    /** Sleeping flowers that no loop may collect yet. */
+    val asleepFlowerKeys: Set<String> = emptySet()
 )
 
 object LoopValidator {
@@ -209,6 +212,20 @@ object LoopValidator {
                 enclosedUnbloomedFlowers = enclosedUnbloomedFlowers,
                 enclosedAllFlowersCount = enclosedAllFlowerCoords.size,
                 enclosedObstacles = enclosedObstacles,
+                enclosedDewdrops = enclosedDewdrops
+            )
+        }
+
+        val sleepingEnclosed = enclosedUnbloomedFlowers.filter { snapshot.asleepFlowerKeys.contains(it.key()) }
+        if (sleepingEnclosed.isNotEmpty()) {
+            return LoopValidationResult(
+                valid = false,
+                reason = LoopRejectionReason.ASLEEP_FLOWER,
+                message = "A sleeping flower stays closed until a neighbour blooms.",
+                edgeCount = edgeCount,
+                enclosedCells = enclosedCells,
+                enclosedUnbloomedFlowers = enclosedUnbloomedFlowers,
+                enclosedAllFlowersCount = enclosedAllFlowerCoords.size,
                 enclosedDewdrops = enclosedDewdrops
             )
         }

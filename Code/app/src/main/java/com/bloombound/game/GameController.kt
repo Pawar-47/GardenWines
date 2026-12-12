@@ -9,6 +9,7 @@ import com.bloombound.drawing.VinePath
 import com.bloombound.entities.FlowerKind
 import com.bloombound.entities.FlowerState
 import com.bloombound.gameplay.Booster
+import com.bloombound.gameplay.ChainReactionManager
 import com.bloombound.gameplay.ComboSystem
 import com.bloombound.gameplay.ObjectiveManager
 import com.bloombound.gameplay.PollenManager
@@ -25,7 +26,9 @@ data class LoopSubmissionOutcome(
     val pollenGained: Int = 0,
     val chargeEarned: Boolean = false,
     val goldenBloomed: Int = 0,
-    val objectivesCompleted: Int = 0
+    val objectivesCompleted: Int = 0,
+    /** Human readable chain events produced by this loop, in order. */
+    val chainEvents: List<String> = emptyList()
 )
 
 data class BoosterOutcome(
@@ -90,8 +93,29 @@ class GameController(initialLevel: LevelData) {
         val pollenBefore = PollenManager.State(session.pollen, session.charges)
         val pollenAfter = PollenManager.add(pollenBefore, pollenGained)
 
-        val updatedBoard = session.board.copy(flowers = updatedFlowers, dewdrops = updatedDewdrops)
-        val bloomedCount = updatedBoard.bloomedCount()
+        val bloomedBoard = session.board.copy(flowers = updatedFlowers, dewdrops = updatedDewdrops)
+
+        // Chain reactions: a bloom can wake the sleeping flowers beside it.
+        val fullyBloomed = session.board.flowers.filter { flower ->
+            enclosedKeys.contains(flower.coord.key()) &&
+                (flower.kind != FlowerKind.SUNFLOWER || flower.state == FlowerState.PARTIAL)
+        }
+        val chain = ChainReactionManager.react(fullyBloomed, updatedFlowers)
+        val finalBoard = if (chain.wokenCoords.isEmpty()) {
+            bloomedBoard
+        } else {
+            bloomedBoard.copy(
+                flowers = bloomedBoard.flowers.map { flower ->
+                    if (chain.wokenCoords.contains(flower.coord)) {
+                        flower.copy(awake = true)
+                    } else {
+                        flower
+                    }
+                }
+            )
+        }
+
+        val bloomedCount = finalBoard.bloomedCount()
         val required = session.level.requiredFlowerCount
         val nextLoops = session.remainingLoops - 1
         val nextVine = session.remainingVine - validation.edgeCount + validation.vineBonusGained
@@ -107,14 +131,19 @@ class GameController(initialLevel: LevelData) {
 
         val nextLoopsUsed = session.completedLoops.size + 1
         val comboBest = maxOf(session.comboBest, bloomedNow)
-        val objectivesDone = ObjectiveManager.completedIndices(
-            level = session.level,
-            bloomedCount = bloomedCount,
-            rainbowBloomed = updatedBoard.bloomedRainbowCount(),
-            goldenBloomed = updatedBoard.bloomedGoldenCount(),
+        val counters = ObjectiveManager.Counters(
+            bloomed = bloomedCount,
+            required = required,
+            rainbow = finalBoard.bloomedRainbowCount(),
+            golden = finalBoard.bloomedGoldenCount(),
+            sunflowers = finalBoard.sunflowerCount(),
+            sunflowersBloomed = finalBoard.bloomedSunflowerCount(),
             comboBest = comboBest,
-            loopsUsed = nextLoopsUsed
+            loopsUsed = nextLoopsUsed,
+            vineSpent = session.level.vineBudget - nextVine,
+            vineBudget = session.level.vineBudget
         )
+        val objectivesDone = ObjectiveManager.completedIndices(session.level, counters)
 
         val outcome = when {
             GameRules.isVictory(bloomedCount, required) -> GameSession.SessionOutcome.VICTORY
@@ -127,7 +156,7 @@ class GameController(initialLevel: LevelData) {
         } else 0
 
         session = session.copy(
-            board = updatedBoard,
+            board = finalBoard,
             completedLoops = session.completedLoops + newVinePath,
             remainingLoops = nextLoops,
             remainingVine = nextVine,
@@ -150,7 +179,8 @@ class GameController(initialLevel: LevelData) {
             pollenGained = pollenGained,
             chargeEarned = pollenAfter.charges > pollenBefore.charges,
             goldenBloomed = goldenNow,
-            objectivesCompleted = objectivesDone.size
+            objectivesCompleted = objectivesDone.size,
+            chainEvents = chain.events
         )
     }
 
@@ -231,11 +261,18 @@ class GameController(initialLevel: LevelData) {
         val comboBest = maxOf(session.comboBest, 1)
         val objectivesDone = ObjectiveManager.completedIndices(
             level = session.level,
-            bloomedCount = bloomedCount,
-            rainbowBloomed = board.bloomedRainbowCount(),
-            goldenBloomed = board.bloomedGoldenCount(),
-            comboBest = comboBest,
-            loopsUsed = session.completedLoops.size
+            counters = ObjectiveManager.Counters(
+                bloomed = bloomedCount,
+                required = required,
+                rainbow = board.bloomedRainbowCount(),
+                golden = board.bloomedGoldenCount(),
+                sunflowers = board.sunflowerCount(),
+                sunflowersBloomed = board.bloomedSunflowerCount(),
+                comboBest = comboBest,
+                loopsUsed = session.completedLoops.size,
+                vineSpent = session.level.vineBudget - session.remainingVine,
+                vineBudget = session.level.vineBudget
+            )
         )
 
         val outcome = when {
@@ -310,7 +347,8 @@ class GameController(initialLevel: LevelData) {
         dewdropsByKey = session.board.dewdropsByKey(),
         obstacleKeys = session.board.obstacleKeys(),
         remainingLoops = session.remainingLoops,
-        remainingVine = session.remainingVine
+        remainingVine = session.remainingVine,
+        asleepFlowerKeys = session.board.asleepFlowerKeys()
     )
 
     private fun currentUndoSnapshot(): MoveUndoSnapshot = MoveUndoSnapshot(

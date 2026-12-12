@@ -29,6 +29,7 @@ object LevelGenerator {
         val rainbow: Boolean,
         val sunflower: Boolean,
         val golden: Boolean,
+        val sleeping: Boolean,
         val loopSlack: Int,
         val vineSlackPercent: Int
     )
@@ -92,6 +93,22 @@ object LevelGenerator {
         if (plan.rainbow) claimNext(FlowerKind.RAINBOW)
         if (plan.golden) claimNext(FlowerKind.GOLDEN)
 
+        // A sleeping flower waits for the bloom of the neighbour above it, whose
+        // block loop always comes earlier in the expected solution.
+        if (plan.sleeping) {
+            outer@ for (rect in rects.asReversed()) {
+                val anchor = rect.anchor
+                if (specialKind.containsKey(anchor.key())) continue
+                if (anchor.row == 0) continue
+                val above = CellCoord(anchor.col, anchor.row - 1)
+                if (!free[above.row][above.col]) continue
+                if (dewKeys.contains(above.key())) continue
+                if (specialRects.contains(rect)) continue
+                specialKind[anchor.key()] = FlowerKind.SLEEPING
+                break@outer
+            }
+        }
+
         // A Harmony bud counts the flowers inside its own block.
         val requiredByKey = HashMap<String, Int>()
         if (plan.harmony) {
@@ -140,15 +157,25 @@ object LevelGenerator {
             description = "Bloom every flower in the garden"
         )
         val secondary = when {
-            id >= 21 -> LevelObjective(
+            id in 7..10 -> LevelObjective(
+                kind = ObjectiveKind.FULL_SUNFLOWER,
+                target = 1,
+                description = "Fully bloom the sunflower"
+            )
+            id in 16..20 && widestBlockFlowers >= 2 -> LevelObjective(
+                kind = ObjectiveKind.COMBO_AT_LEAST,
+                target = widestBlockFlowers.coerceAtMost(3),
+                description = "Bloom ${widestBlockFlowers.coerceAtMost(3)} flowers in one loop"
+            )
+            id in 21..26 -> LevelObjective(
+                kind = ObjectiveKind.BLOOM_GOLDEN,
+                target = 1,
+                description = "Collect the golden flower"
+            )
+            id >= 27 -> LevelObjective(
                 kind = ObjectiveKind.EFFICIENT_LOOPS,
                 target = optimalLoops,
                 description = "Finish in $optimalLoops loops or fewer"
-            )
-            id >= 10 && widestBlockFlowers >= 2 -> LevelObjective(
-                kind = ObjectiveKind.COMBO_AT_LEAST,
-                target = 2,
-                description = "Bloom two flowers in one loop"
             )
             plan.rainbow -> LevelObjective(
                 kind = ObjectiveKind.BLOOM_RAINBOW,
@@ -186,7 +213,7 @@ object LevelGenerator {
             else -> 7
         }
         // Sunflower beds carry a closing loop, so they hold no rocks and no Harmony buds.
-        val sunflower = id == 9 || id == 12 || id >= 27
+        val sunflower = id in 7..10 || id >= 27
         return Plan(
             size = size,
             rocks = if (sunflower) 0 else ((id - 1) / 4).coerceAtMost(size * size / 7),
@@ -200,6 +227,7 @@ object LevelGenerator {
             rainbow = id >= 4,
             sunflower = sunflower,
             golden = id >= 21,
+            sleeping = id in 16..20,
             loopSlack = when {
                 id <= 6 -> 3
                 id <= 14 -> 1

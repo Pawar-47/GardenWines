@@ -76,6 +76,12 @@ android {
         }
     }
 
+    // The engine tests compute flower colours, so give android.graphics stubs a value
+    // instead of letting the JVM throw while they run.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

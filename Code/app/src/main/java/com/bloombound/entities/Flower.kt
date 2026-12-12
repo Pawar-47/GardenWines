@@ -18,7 +18,10 @@ enum class FlowerKind {
     SUNFLOWER,
 
     /** Blooms in a single loop and awards a bonus star point. */
-    GOLDEN
+    GOLDEN,
+
+    /** Stays closed until a neighbouring flower blooms, then a later loop collects it. */
+    SLEEPING
 }
 
 /** The species of a puzzle bloom; decides the petal geometry. */
@@ -68,13 +71,15 @@ data class Flower(
     val requiredGroupSize: Int? = null,
     val state: FlowerState = FlowerState.BUD,
     val bloomProgress: Float = 0f,
-    val tipColor: Int = petalColor
+    val tipColor: Int = petalColor,
+    /** False only while a sleeping flower waits for a neighbour to bloom. */
+    val awake: Boolean = true
 ) {
     /** A sunflower that has had one loop but not its second. */
     fun needsMoreLoops(): Boolean = state == FlowerState.PARTIAL
 
     /** True while this bud still awaits at least one loop. */
-    fun awaitsLoop(): Boolean = state == FlowerState.BUD || state == FlowerState.PARTIAL
+    fun awaitsLoop(): Boolean = awake && (state == FlowerState.BUD || state == FlowerState.PARTIAL)
 
     companion object {
         private val PALETTE = listOf(
@@ -138,6 +143,16 @@ data class Flower(
                     kind = kind,
                     requiredGroupSize = requiredGroupSize,
                     tipColor = RAINBOW[3]
+                )
+                FlowerKind.SLEEPING -> Flower(
+                    coord = coord,
+                    variety = FlowerVariety.POPPY,
+                    petalColor = Color.parseColor("#8E9B7A"),
+                    centerColor = Color.parseColor("#5D6B4E"),
+                    kind = kind,
+                    requiredGroupSize = requiredGroupSize,
+                    tipColor = Color.parseColor("#BDC6AC"),
+                    awake = false
                 )
                 FlowerKind.REGULAR -> Flower(
                     coord = coord,

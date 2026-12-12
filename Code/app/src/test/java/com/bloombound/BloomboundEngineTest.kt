@@ -7,11 +7,13 @@ import com.bloombound.drawing.BoardValidationSnapshot
 import com.bloombound.drawing.LoopRejectionReason
 import com.bloombound.drawing.LoopValidator
 import com.bloombound.entities.Dewdrop
+import com.bloombound.entities.Flower
 import com.bloombound.entities.FlowerKind
 import com.bloombound.entities.FlowerState
 import com.bloombound.game.GameController
 import com.bloombound.game.GameSession
 import com.bloombound.gameplay.Booster
+import com.bloombound.gameplay.ChainReactionManager
 import com.bloombound.gameplay.PollenManager
 import com.bloombound.levels.LevelRepository
 import com.bloombound.levels.LevelValidator
@@ -202,6 +204,67 @@ class BloomboundEngineTest {
         }
         assertTrue(controller.session.objectivesDone.contains(0))
         assertTrue(level.objective.description.isNotEmpty())
+    }
+
+    @Test
+    fun sleepingFlowerWakesFromANeighbourAndThenBlooms() {
+        val level = LevelRepository.levels.first { l -> l.flowers.any { it.kind == FlowerKind.SLEEPING } }
+        val controller = GameController(level)
+        val sleepers = controller.session.board.flowers.filter { it.kind == FlowerKind.SLEEPING }
+        assertTrue(sleepers.isNotEmpty())
+        assertTrue("A sleeping flower starts closed", sleepers.all { !it.awake })
+
+        var wokenAt = -1
+        for ((index, loop) in level.expectedSolution.withIndex()) {
+            val out = controller.submitLoop(loop.points)
+            assertTrue("Level ${level.id} loop ${index + 1}: ${out.validation.message}", out.validation.valid)
+            if (wokenAt < 0 &&
+                controller.session.board.flowers.any { it.kind == FlowerKind.SLEEPING && it.awake }
+            ) {
+                wokenAt = index
+            }
+        }
+
+        assertTrue("A neighbour should wake the sleeping flower", wokenAt >= 0)
+        for (flower in controller.session.board.flowers.filter { it.kind == FlowerKind.SLEEPING }) {
+            assertTrue("The sleeping flower should end up awake", flower.awake)
+            assertEquals(FlowerState.BLOOMED, flower.state)
+        }
+        assertEquals(GameSession.SessionOutcome.VICTORY, controller.session.status)
+    }
+
+    @Test
+    fun chainReactionsAreBoundedAndWakeOnlyNeighbours() {
+        val frozen = Flower.create(CellCoord(1, 1), 3, 0, null, FlowerKind.SLEEPING)
+        val neighbour = Flower.create(CellCoord(1, 2), 3, 1)
+        val farAway = Flower.create(CellCoord(4, 4), 3, 2, null, FlowerKind.SLEEPING)
+
+        val reaction = ChainReactionManager.react(
+            newlyBloomed = listOf(neighbour.copy(state = FlowerState.BLOOMED)),
+            allFlowers = listOf(frozen, neighbour.copy(state = FlowerState.BLOOMED), farAway)
+        )
+
+        assertEquals(listOf(frozen.coord), reaction.wokenCoords)
+        assertTrue(reaction.events.isNotEmpty())
+        assertTrue(reaction.events.size <= ChainReactionManager.MAX_EVENTS)
+    }
+
+    @Test
+    fun everyLevelObjectiveIsDescribedAndReachable() {
+        for (level in LevelRepository.levels) {
+            assertTrue(level.objective.description.isNotEmpty())
+            if (level.objective.kind == ObjectiveKind.FULL_SUNFLOWER) {
+                assertTrue("Level ${level.id} needs a sunflower", level.flowers.any { it.kind == FlowerKind.SUNFLOWER })
+            }
+            if (level.objective.kind == ObjectiveKind.BLOOM_GOLDEN ||
+                level.secondary?.kind == ObjectiveKind.BLOOM_GOLDEN
+            ) {
+                assertTrue("Level ${level.id} needs a golden flower", level.flowers.any { it.kind == FlowerKind.GOLDEN })
+            }
+            if (level.secondary?.kind == ObjectiveKind.BLOOM_RAINBOW) {
+                assertTrue("Level ${level.id} needs a rainbow flower", level.flowers.any { it.kind == FlowerKind.RAINBOW })
+            }
+        }
     }
 
     @Test

@@ -192,6 +192,10 @@ class MainActivity : AppCompatActivity() {
         gameplayView.bindSession(outcome.session, LevelRepository.levels.size)
         gameplayView.highlightHint(null)
         gameplayView.celebrateCombo(outcome.comboLabel, outcome.comboCount)
+        if (outcome.chainEvents.isNotEmpty()) {
+            gameplayView.showMessage(outcome.chainEvents.first(), false)
+            soundManager.playDewdropCollect()
+        }
         if (outcome.chargeEarned) {
             gameplayView.showMessage("Pollen meter full · one garden charge earned", false)
             soundManager.playDewdropCollect()

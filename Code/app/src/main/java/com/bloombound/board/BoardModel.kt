@@ -13,9 +13,12 @@ data class BoardModel(
     val dewdrops: List<Dewdrop> = emptyList(),
     val obstacles: List<Obstacle>
 ) {
-    /** Buds and sunflowers that still need at least one loop. */
+    /** Buds and sunflowers that still need loops, asleep ones included so a loop cannot collect them. */
     fun unbloomedFlowerKeys(): Set<String> =
-        flowers.filter { it.awaitsLoop() }.map { it.coord.key() }.toSet()
+        flowers
+            .filter { it.state == FlowerState.BUD || it.state == FlowerState.PARTIAL }
+            .map { it.coord.key() }
+            .toSet()
 
     fun allFlowerGroupSizes(): Map<String, Int?> =
         flowers.associate { it.coord.key() to it.requiredGroupSize }
@@ -25,6 +28,16 @@ data class BoardModel(
 
     fun obstacleKeys(): Set<String> =
         obstacles.map { it.coord.key() }.toSet()
+
+    /** Sleeping flowers still waiting for a neighbouring bloom. */
+    fun asleepFlowerKeys(): Set<String> =
+        flowers.filter { !it.awake }.map { it.coord.key() }.toSet()
+
+    fun sunflowerCount(): Int =
+        flowers.count { it.kind == FlowerKind.SUNFLOWER }
+
+    fun bloomedSunflowerCount(): Int =
+        flowers.count { it.kind == FlowerKind.SUNFLOWER && it.state == FlowerState.BLOOMED }
 
     /** Flowers that have fully opened; sunflowers need both loops to count. */
     fun bloomedCount(): Int =

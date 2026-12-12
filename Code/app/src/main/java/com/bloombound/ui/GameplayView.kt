@@ -361,14 +361,19 @@ class GameplayView(
         bloomCountText.text = "Flowers Bloomed: $bloomed / $req"
         bloomProgress.progress = ((bloomed * 100f) / req.coerceAtLeast(1)).toInt()
 
-        val goals = ObjectiveManager.progressList(
-            level = session.level,
-            bloomedCount = bloomed,
-            rainbowBloomed = session.board.bloomedRainbowCount(),
-            goldenBloomed = session.board.bloomedGoldenCount(),
+        val counters = ObjectiveManager.Counters(
+            bloomed = bloomed,
+            required = req,
+            rainbow = session.board.bloomedRainbowCount(),
+            golden = session.board.bloomedGoldenCount(),
+            sunflowers = session.board.sunflowerCount(),
+            sunflowersBloomed = session.board.bloomedSunflowerCount(),
             comboBest = session.comboBest,
-            loopsUsed = session.completedLoops.size
+            loopsUsed = session.completedLoops.size,
+            vineSpent = session.level.vineBudget - session.remainingVine,
+            vineBudget = session.level.vineBudget
         )
+        val goals = ObjectiveManager.progressList(session.level, counters)
         val primary = goals.firstOrNull()
         objectiveText.text = if (primary == null) {
             ""

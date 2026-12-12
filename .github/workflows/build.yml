@@ -73,6 +73,15 @@ jobs:
           path: Code/build.log
           if-no-files-found: warn
 
+      - name: Unit tests
+        if: steps.check.outputs.found == 'true'
+        run: |
+          if [ -f gradlew ]; then
+            ./gradlew testDebugUnitTest --no-daemon --stacktrace
+          else
+            gradle testDebugUnitTest --no-daemon --stacktrace
+          fi
+
       - name: Upload APK
         if: steps.check.outputs.found == 'true'
         uses: actions/upload-artifact@v4

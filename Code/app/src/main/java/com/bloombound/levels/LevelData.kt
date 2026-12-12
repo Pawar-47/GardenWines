@@ -27,7 +27,16 @@ enum class ObjectiveKind {
     COMBO_AT_LEAST,
 
     /** Finish the board using no more than [LevelObjective.target] loops. */
-    EFFICIENT_LOOPS
+    EFFICIENT_LOOPS,
+
+    /** Fully bloom [LevelObjective.target] sunflowers, each with two loops. */
+    FULL_SUNFLOWER,
+
+    /** Collect [LevelObjective.target] golden flowers. */
+    BLOOM_GOLDEN,
+
+    /** Bloom everything without spending more than [LevelObjective.target] vine. */
+    VINE_BUDGET
 }
 
 data class LevelObjective(

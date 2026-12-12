@@ -5,10 +5,23 @@ import com.bloombound.levels.LevelObjective
 import com.bloombound.levels.ObjectiveKind
 
 /**
- * Objectives are plain data checked against the live counters, so a level can add a
- * new goal without any new code in the game loop.
+ * Objectives are plain data checked against the live counters, so a level can add
+ * a new goal without any new code in the game loop.
  */
 object ObjectiveManager {
+
+    data class Counters(
+        val bloomed: Int,
+        val required: Int,
+        val rainbow: Int = 0,
+        val golden: Int = 0,
+        val sunflowers: Int = 0,
+        val sunflowersBloomed: Int = 0,
+        val comboBest: Int = 0,
+        val loopsUsed: Int = 0,
+        val vineSpent: Int = 0,
+        val vineBudget: Int = 0
+    )
 
     data class Progress(
         val objective: LevelObjective,
@@ -16,77 +29,45 @@ object ObjectiveManager {
         val status: String
     )
 
-    fun evaluate(
-        objective: LevelObjective,
-        bloomedCount: Int,
-        rainbowBloomed: Int,
-        goldenBloomed: Int,
-        comboBest: Int,
-        loopsUsed: Int,
-        requiredFlowerCount: Int
-    ): Progress {
-        val done = when (objective.kind) {
-            ObjectiveKind.BLOOM_ALL -> bloomedCount >= requiredFlowerCount
-            ObjectiveKind.BLOOM_RAINBOW -> rainbowBloomed >= objective.target
-            ObjectiveKind.COMBO_AT_LEAST -> comboBest >= objective.target
-            ObjectiveKind.EFFICIENT_LOOPS -> loopsUsed <= objective.target &&
-                bloomedCount >= requiredFlowerCount
-        }
-        val status = when (objective.kind) {
-            ObjectiveKind.BLOOM_ALL -> "$bloomedCount/$requiredFlowerCount blooms"
-            ObjectiveKind.BLOOM_RAINBOW -> "$rainbowBloomed/${objective.target} rainbow"
-            ObjectiveKind.COMBO_AT_LEAST -> "best combo $comboBest/${objective.target}"
+    private fun isDone(objective: LevelObjective, counters: Counters): Boolean =
+        when (objective.kind) {
+            ObjectiveKind.BLOOM_ALL -> counters.bloomed >= counters.required
+            ObjectiveKind.BLOOM_RAINBOW -> counters.rainbow >= objective.target
+            ObjectiveKind.BLOOM_GOLDEN -> counters.golden >= objective.target
+            ObjectiveKind.FULL_SUNFLOWER ->
+                counters.sunflowers > 0 && counters.sunflowersBloomed >= objective.target
+            ObjectiveKind.COMBO_AT_LEAST -> counters.comboBest >= objective.target
             ObjectiveKind.EFFICIENT_LOOPS ->
-                if (bloomedCount >= requiredFlowerCount) {
-                    "$loopsUsed/${objective.target} loops"
-                } else {
-                    "within ${objective.target} loops"
-                }
+                counters.bloomed >= counters.required && counters.loopsUsed <= objective.target
+            ObjectiveKind.VINE_BUDGET ->
+                counters.bloomed >= counters.required && counters.vineSpent <= objective.target
         }
-        return Progress(objective, done, status)
-    }
+
+    private fun statusOf(objective: LevelObjective, counters: Counters): String =
+        when (objective.kind) {
+            ObjectiveKind.BLOOM_ALL -> "${counters.bloomed}/${counters.required} blooms"
+            ObjectiveKind.BLOOM_RAINBOW -> "${counters.rainbow}/${objective.target} rainbow"
+            ObjectiveKind.BLOOM_GOLDEN -> "${counters.golden}/${objective.target} golden"
+            ObjectiveKind.FULL_SUNFLOWER ->
+                "${counters.sunflowersBloomed}/${objective.target} sunflowers"
+            ObjectiveKind.COMBO_AT_LEAST ->
+                "best combo ${counters.comboBest}/${objective.target}"
+            ObjectiveKind.EFFICIENT_LOOPS -> "${counters.loopsUsed}/${objective.target} loops"
+            ObjectiveKind.VINE_BUDGET -> "${counters.vineSpent}/${objective.target} vine"
+        }
+
+    fun evaluate(objective: LevelObjective, counters: Counters): Progress =
+        Progress(objective, isDone(objective, counters), statusOf(objective, counters))
 
     /** The indices of every satisfied objective, given the live counters. */
-    fun completedIndices(
-        level: LevelData,
-        bloomedCount: Int,
-        rainbowBloomed: Int,
-        goldenBloomed: Int,
-        comboBest: Int,
-        loopsUsed: Int
-    ): Set<Int> {
+    fun completedIndices(level: LevelData, counters: Counters): Set<Int> {
         val done = HashSet<Int>()
         level.objectives.forEachIndexed { index, objective ->
-            val progress = evaluate(
-                objective = objective,
-                bloomedCount = bloomedCount,
-                rainbowBloomed = rainbowBloomed,
-                goldenBloomed = goldenBloomed,
-                comboBest = comboBest,
-                loopsUsed = loopsUsed,
-                requiredFlowerCount = level.requiredFlowerCount
-            )
-            if (progress.done) done.add(index)
+            if (isDone(objective, counters)) done.add(index)
         }
         return done
     }
 
-    fun progressList(
-        level: LevelData,
-        bloomedCount: Int,
-        rainbowBloomed: Int,
-        goldenBloomed: Int,
-        comboBest: Int,
-        loopsUsed: Int
-    ): List<Progress> = level.objectives.map { objective ->
-        evaluate(
-            objective = objective,
-            bloomedCount = bloomedCount,
-            rainbowBloomed = rainbowBloomed,
-            goldenBloomed = goldenBloomed,
-            comboBest = comboBest,
-            loopsUsed = loopsUsed,
-            requiredFlowerCount = level.requiredFlowerCount
-        )
-    }
+    fun progressList(level: LevelData, counters: Counters): List<Progress> =
+        level.objectives.map { evaluate(it, counters) }
 }
