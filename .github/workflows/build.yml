@@ -76,11 +76,26 @@ jobs:
       - name: Unit tests
         if: steps.check.outputs.found == 'true'
         run: |
+          set -o pipefail
           if [ -f gradlew ]; then
-            ./gradlew testDebugUnitTest --no-daemon --stacktrace
+            ./gradlew testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee test.log
           else
-            gradle testDebugUnitTest --no-daemon --stacktrace
+            gradle testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee test.log
           fi
+
+      - name: Report failed tests
+        if: failure()
+        run: |
+          echo "----- failing tests from the Gradle console -----"
+          grep -E "FAILED|AssertionError|org\.junit|expected:|There were failing" test.log | head -80 || true
+          echo "----- failing tests from the XML reports -----"
+          for f in $(find . -path '*test-results*' -name '*.xml' 2>/dev/null); do
+            if grep -q '<failure' "$f"; then
+              echo "== $f"
+              grep -o 'testcase name="[^"]*"' "$f" | head -40 || true
+              grep -A 8 '<failure' "$f" | head -60 || true
+            fi
+          done
 
       - name: Upload APK
         if: steps.check.outputs.found == 'true'
