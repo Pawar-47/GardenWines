@@ -41,6 +41,8 @@ class GameplayView(
     private val vineValue: TextView
     private val pollenBar: ProgressBar
     private val boardCanvas: BotanicalCanvasView
+    private val boostCounts = ArrayList<TextView>()
+    private val hintCounts = ArrayList<TextView>()
 
     private fun d(value: Float): Int = Style.dp(context, value)
 
@@ -291,9 +293,6 @@ class GameplayView(
         }
         return cell
     }
-
-    private val boostCounts by lazy { ArrayList<TextView>() }
-    private val hintCounts by lazy { ArrayList<TextView>() }
 
     private fun press(view: android.view.View) {
         view.animate().translationY(d(2f).toFloat()).setDuration(90).withEndAction {
