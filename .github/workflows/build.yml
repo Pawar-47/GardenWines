@@ -1,0 +1,56 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Look for a Gradle project
+        id: check
+        run: |
+          if [ -f build.gradle ] || [ -f build.gradle.kts ] || [ -f gradlew ] \
+             || [ -f settings.gradle ] || [ -f settings.gradle.kts ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Gradle build files yet. Paste the project in and push again."
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.found == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.check.outputs.found == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        if: steps.check.outputs.found == 'true'
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Upload APK
+        if: steps.check.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: '**/build/outputs/apk/**/*.apk'
+          if-no-files-found: warn
