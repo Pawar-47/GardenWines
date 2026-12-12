@@ -32,9 +32,9 @@ class GameplayView(
     private val bloomCountText: TextView
     private val bloomProgress: ProgressBar
     private val boardCanvas: BotanicalCanvasView
-    private val feedbackText: TextView
+    private lateinit var feedbackText: TextView
     private val loopsText: TextView
-    private val vineText: TextView
+    private lateinit var vineText: TextView
     private val undoButton: Button
     private val hintButton: ImageButton
 
