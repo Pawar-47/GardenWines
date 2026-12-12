@@ -33,6 +33,7 @@ class LevelSelectionView(
 
     init {
         orientation = VERTICAL
+        background = MeadowDrawable(context, veil = 20)
         setPadding(d(16f), d(16f), d(16f), d(10f))
 
         // Header: home, plaque, blossom counter

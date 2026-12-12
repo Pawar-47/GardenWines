@@ -46,7 +46,7 @@ class GameplayView(
 
     init {
         orientation = VERTICAL
-        background = GardenBackdropDrawable(context, variant = 1)
+        background = MeadowDrawable(context, veil = 70)
         setPadding(d(16f), d(14f), d(16f), d(14f))
 
         // ---- Header: home, level plaque, pause

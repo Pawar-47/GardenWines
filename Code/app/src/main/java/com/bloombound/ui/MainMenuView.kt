@@ -33,7 +33,7 @@ class MainMenuView(
     private fun d(value: Float): Int = Style.dp(context, value)
 
     init {
-        background = GardenBackdropDrawable(context, variant = 0)
+        background = MeadowDrawable(context, veil = 0)
 
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
