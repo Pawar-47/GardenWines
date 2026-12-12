@@ -50,7 +50,13 @@ jobs:
 
       - name: Build debug APK
         if: steps.check.outputs.found == 'true'
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          status=$?
+          echo "--- Kotlin and resource errors ---"
+          grep -E '^(e|w): |error:|FAILURE:' build.log || true
+          exit $status
 
       - name: Upload APK
         if: steps.check.outputs.found == 'true'
