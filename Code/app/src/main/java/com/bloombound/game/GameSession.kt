@@ -5,7 +5,6 @@ import com.bloombound.drawing.VinePath
 import com.bloombound.entities.Dewdrop
 import com.bloombound.entities.Flower
 import com.bloombound.entities.Obstacle
-import com.bloombound.levels.GardenPlanting
 import com.bloombound.levels.LevelData
 
 data class MoveUndoSnapshot(
@@ -13,7 +12,11 @@ data class MoveUndoSnapshot(
     val bloomedKeys: Set<String>,
     val collectedDewdropKeys: Set<String>,
     val remainingLoops: Int,
-    val remainingVine: Int
+    val remainingVine: Int,
+    val pollen: Int = 0,
+    val charges: Int = 0,
+    val comboBest: Int = 0,
+    val objectivesDone: Set<Int> = emptySet()
 )
 
 data class GameSession(
@@ -24,14 +27,22 @@ data class GameSession(
     val remainingVine: Int,
     val undoStack: List<MoveUndoSnapshot>,
     val status: SessionOutcome = SessionOutcome.ACTIVE,
-    val starsEarned: Int = 0
+    val starsEarned: Int = 0,
+    /** Pollen collected towards the next garden charge, 0 until the meter fills. */
+    val pollen: Int = 0,
+    /** Garden charges the player can spend on boosters. */
+    val charges: Int = 0,
+    /** Largest single-loop bloom so far. */
+    val comboBest: Int = 0,
+    /** Indices into [LevelData.objectives] that are already satisfied. */
+    val objectivesDone: Set<Int> = emptySet()
 ) {
     enum class SessionOutcome { ACTIVE, VICTORY, FAILURE }
 
     companion object {
         fun create(level: LevelData): GameSession {
             val flowers = level.flowers.mapIndexed { idx, spec ->
-                Flower.create(spec.coord, level.id, idx, spec.requiredGroupSize)
+                Flower.create(spec.coord, level.id, idx, spec.requiredGroupSize, spec.kind)
             }
             val dewdrops = level.dewdrops.map { spec ->
                 Dewdrop(coord = spec.coord, vineBonus = spec.vineBonus, collected = false)
@@ -39,23 +50,9 @@ data class GameSession(
             val obstacles = level.obstacles.mapIndexed { idx, coord ->
                 Obstacle(coord = coord, variant = (level.id + idx) % 3)
             }
-
-            // Plant every remaining patch of soil so the board opens as a full garden.
-            val occupied = HashSet<String>()
-            flowers.forEach { occupied.add(it.coord.key()) }
-            dewdrops.forEach { occupied.add(it.coord.key()) }
-            obstacles.forEach { occupied.add(it.coord.key()) }
-            val decorations = GardenPlanting.plantFor(
-                cols = level.cols,
-                rows = level.rows,
-                levelId = level.id,
-                occupied = occupied,
-                flowerCount = flowers.size
-            )
-
             return GameSession(
                 level = level,
-                board = BoardModel(level.cols, level.rows, flowers, dewdrops, obstacles, decorations),
+                board = BoardModel(level.cols, level.rows, flowers, dewdrops, obstacles),
                 completedLoops = emptyList(),
                 remainingLoops = level.maxLoops,
                 remainingVine = level.vineBudget,

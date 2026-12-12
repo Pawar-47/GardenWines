@@ -3,6 +3,7 @@ package com.bloombound.levels
 import com.bloombound.drawing.BoardValidationSnapshot
 import com.bloombound.drawing.LoopValidator
 import com.bloombound.entities.Dewdrop
+import com.bloombound.entities.FlowerKind
 
 data class LevelValidationReport(
     val levelId: Int,
@@ -27,9 +28,13 @@ object LevelValidator {
         if (level.requiredFlowerCount != level.flowers.size) {
             errors.add("requiredFlowerCount must match flowers.size.")
         }
+        if (level.expectedSolution.isEmpty()) {
+            errors.add("A level must have an expected solution.")
+        }
 
         val flowerKeys = HashSet<String>()
         val groupSizes = HashMap<String, Int?>()
+        val loopsNeededByKey = HashMap<String, Int>()
         for (f in level.flowers) {
             val c = f.coord
             if (c.col !in 0 until level.cols || c.row !in 0 until level.rows) {
@@ -39,6 +44,8 @@ object LevelValidator {
                 errors.add("Duplicate flower at (${c.col},${c.row}).")
             }
             groupSizes[c.key()] = f.requiredGroupSize
+            // A sunflower needs two loops; every other flower needs one.
+            loopsNeededByKey[c.key()] = if (f.kind == FlowerKind.SUNFLOWER) 2 else 1
         }
 
         val obstacleKeys = HashSet<String>()
@@ -66,11 +73,25 @@ object LevelValidator {
             dewdropsByKey[c.key()] = Dewdrop(c, d.vineBonus, collected = false)
         }
 
-        val unbloomed = HashSet(flowerKeys)
+        // Every cell of the bed must be either a flower, a dewdrop or a boulder: no dead soil.
+        for (r in 0 until level.rows) {
+            for (c in 0 until level.cols) {
+                val key = "$c,$r"
+                if (!flowerKeys.contains(key) &&
+                    !obstacleKeys.contains(key) &&
+                    !dewdropsByKey.containsKey(key)
+                ) {
+                    errors.add("Cell ($c,$r) has nothing in it.")
+                }
+            }
+        }
+
+        val remaining = HashMap(loopsNeededByKey)
         var remainingLoops = level.maxLoops
         var remainingVine = level.vineBudget
 
         for ((idx, loop) in level.expectedSolution.withIndex()) {
+            val unbloomed = remaining.filter { it.value > 0 }.keys.toSet()
             val result = LoopValidator.validateClosedLoop(
                 loop.points,
                 BoardValidationSnapshot(
@@ -89,7 +110,8 @@ object LevelValidator {
                 break
             }
             for (c in result.enclosedUnbloomedFlowers) {
-                unbloomed.remove(c.key())
+                val key = c.key()
+                remaining[key] = (remaining[key] ?: 0) - 1
             }
             for (d in result.enclosedDewdrops) {
                 dewdropsByKey[d.coord.key()] = d.copy(collected = true)
@@ -98,14 +120,15 @@ object LevelValidator {
             remainingVine = remainingVine - result.edgeCount + result.vineBonusGained
         }
 
-        if (unbloomed.isNotEmpty()) {
-            errors.add("Expected solution leaves ${unbloomed.size} unbloomed flowers.")
+        val stillNeeded = remaining.count { it.value > 0 }
+        if (stillNeeded > 0) {
+            errors.add("Expected solution leaves $stillNeeded flowers unbloomed.")
         }
 
         if (remainingLoops < level.threeStarMinLoopsRemaining ||
             remainingVine < level.threeStarMinVineRemaining
         ) {
-            errors.add("Expected solution does not meet 3-star threshold.")
+            errors.add("Expected solution does not meet the 3-star threshold.")
         }
 
         return LevelValidationReport(level.id, errors.isEmpty(), errors)

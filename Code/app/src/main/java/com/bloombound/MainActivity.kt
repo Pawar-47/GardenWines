@@ -17,6 +17,7 @@ import com.bloombound.drawing.LoopValidationResult
 import com.bloombound.game.GameController
 import com.bloombound.game.GameSession
 import com.bloombound.game.ScreenState
+import com.bloombound.gameplay.Booster
 import com.bloombound.levels.LevelRepository
 import com.bloombound.progression.ProgressManager
 import com.bloombound.ui.GameplayView
@@ -124,7 +125,8 @@ class MainActivity : AppCompatActivity() {
                 gameplayView.bindSession(gameController.session, LevelRepository.levels.size)
                 screenState = ScreenState.PLAYING
             },
-            onLoopSubmitted = { pts -> handleLoopSubmission(pts) }
+            onLoopSubmitted = { pts -> handleLoopSubmission(pts) },
+            onBooster = { booster -> handleBooster(booster) }
         ).apply {
             hapticsEnabled = progressManager.hapticsEnabled
         }
@@ -188,6 +190,12 @@ class MainActivity : AppCompatActivity() {
             soundManager.playDewdropCollect()
         }
         gameplayView.bindSession(outcome.session, LevelRepository.levels.size)
+        gameplayView.highlightHint(null)
+        gameplayView.celebrateCombo(outcome.comboLabel, outcome.comboCount)
+        if (outcome.chargeEarned) {
+            gameplayView.showMessage("Pollen meter full · one garden charge earned", false)
+            soundManager.playDewdropCollect()
+        }
 
         when (outcome.session.status) {
             GameSession.SessionOutcome.VICTORY -> {
@@ -210,6 +218,17 @@ class MainActivity : AppCompatActivity() {
             GameSession.SessionOutcome.ACTIVE -> Unit
         }
         return outcome.validation
+    }
+
+    private fun handleBooster(booster: Booster) {
+        soundManager.playButtonClick()
+        val result = gameController.useBooster(booster)
+        gameplayView.bindSession(gameController.session, LevelRepository.levels.size)
+        gameplayView.showMessage(result.message, !result.success)
+        gameplayView.highlightHint(result.target)
+        if (result.success) {
+            soundManager.playDewdropCollect()
+        }
     }
 
     private fun showFieldGuide() {

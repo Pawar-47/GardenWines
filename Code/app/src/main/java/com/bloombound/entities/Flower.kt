@@ -4,9 +4,24 @@ import android.graphics.Color
 import com.bloombound.board.CellCoord
 
 /**
- * The species of a puzzle bloom. Every variety has its own petal geometry so a
- * fully planted board reads as a varied cottage garden rather than a repeating glyph.
+ * What a bud does when a vine loop closes around it.
+ * Every kind has one unambiguous state machine; see [GameController] for the rules.
  */
+enum class FlowerKind {
+    /** Blooms in a single loop. */
+    REGULAR,
+
+    /** Blooms in a single loop and releases a pollen wave. */
+    RAINBOW,
+
+    /** Needs two loops: the first opens it [FlowerState.PARTIAL], the second blooms it. */
+    SUNFLOWER,
+
+    /** Blooms in a single loop and awards a bonus star point. */
+    GOLDEN
+}
+
+/** The species of a puzzle bloom; decides the petal geometry. */
 enum class FlowerVariety {
     TULIP,
     DAISY,
@@ -23,8 +38,16 @@ enum class FlowerVariety {
 }
 
 enum class FlowerState {
+    /** Closed bud. */
     BUD,
+
+    /** Half open; only a sunflower can be in this state. */
+    PARTIAL,
+
+    /** Opening right now. */
     BLOOMING,
+
+    /** Fully bloomed. */
     BLOOMED
 }
 
@@ -41,16 +64,19 @@ data class Flower(
     val variety: FlowerVariety,
     val petalColor: Int,
     val centerColor: Int,
+    val kind: FlowerKind = FlowerKind.REGULAR,
     val requiredGroupSize: Int? = null,
     val state: FlowerState = FlowerState.BUD,
     val bloomProgress: Float = 0f,
     val tipColor: Int = petalColor
 ) {
+    /** A sunflower that has had one loop but not its second. */
+    fun needsMoreLoops(): Boolean = state == FlowerState.PARTIAL
+
+    /** True while this bud still awaits at least one loop. */
+    fun awaitsLoop(): Boolean = state == FlowerState.BUD || state == FlowerState.PARTIAL
+
     companion object {
-        /**
-         * A vibrant, deliberately wide palette: sunshine yellows, blush and magenta
-         * pinks, coral, apricot, periwinkle, violet and hyacinth blue.
-         */
         private val PALETTE = listOf(
             FlowerStyle(FlowerVariety.ANEMONE, Color.parseColor("#FF5C93"), Color.parseColor("#FFB0CB"), Color.parseColor("#3B2331")),
             FlowerStyle(FlowerVariety.BUTTERCUP, Color.parseColor("#FFC62E"), Color.parseColor("#FFE98A"), Color.parseColor("#B4650F")),
@@ -63,24 +89,66 @@ data class Flower(
             FlowerStyle(FlowerVariety.PEONY, Color.parseColor("#FF7BA9"), Color.parseColor("#FFC3D8"), Color.parseColor("#B33A63")),
             FlowerStyle(FlowerVariety.POPPY, Color.parseColor("#F4402F"), Color.parseColor("#FF8E7C"), Color.parseColor("#2A1A18")),
             FlowerStyle(FlowerVariety.MARIGOLD, Color.parseColor("#FF9A16"), Color.parseColor("#FFC95C"), Color.parseColor("#8A420A")),
-            FlowerStyle(FlowerVariety.HYACINTH, Color.parseColor("#6C7BF0"), Color.parseColor("#AEB8FF"), Color.parseColor("#FFF0A8")),
-            FlowerStyle(FlowerVariety.PEONY, Color.parseColor("#F8F0FF"), Color.parseColor("#FFFFFF"), Color.parseColor("#F0A6C6")),
-            FlowerStyle(FlowerVariety.COSMOS, Color.parseColor("#7BE0B0"), Color.parseColor("#C4F5DC"), Color.parseColor("#F2B62A")),
-            FlowerStyle(FlowerVariety.BUTTERCUP, Color.parseColor("#FFE45C"), Color.parseColor("#FFF7B8"), Color.parseColor("#C98A12")),
-            FlowerStyle(FlowerVariety.ANEMONE, Color.parseColor("#C86BE0"), Color.parseColor("#EBB6F5"), Color.parseColor("#3B2340"))
+            FlowerStyle(FlowerVariety.HYACINTH, Color.parseColor("#6C7BF0"), Color.parseColor("#AEB8FF"), Color.parseColor("#FFF0A8"))
         )
 
-        fun create(coord: CellCoord, levelId: Int, index: Int, requiredGroupSize: Int? = null): Flower {
-            // Offset per level so neighbouring levels never share the same planting rhythm.
+        /** The multi-hued ring a rainbow flower is painted with. */
+        val RAINBOW = intArrayOf(
+            Color.parseColor("#FF4D6D"), Color.parseColor("#FF8A3D"), Color.parseColor("#FFC93C"),
+            Color.parseColor("#5FD068"), Color.parseColor("#3FB6E8"), Color.parseColor("#7C6BF0"),
+            Color.parseColor("#C86BE8")
+        )
+
+        private const val GOLDEN_PETAL = 0xFFFFC93A.toInt()
+        private const val GOLDEN_TIP = 0xFFFFE9A0.toInt()
+        private const val GOLDEN_CENTER = 0xFF9A6A10.toInt()
+
+        fun create(
+            coord: CellCoord,
+            levelId: Int,
+            index: Int,
+            requiredGroupSize: Int? = null,
+            kind: FlowerKind = FlowerKind.REGULAR
+        ): Flower {
             val style = PALETTE[(levelId * 5 + index * 3 + 1) % PALETTE.size]
-            return Flower(
-                coord = coord,
-                variety = style.variety,
-                petalColor = style.petalColor,
-                centerColor = style.centerColor,
-                requiredGroupSize = requiredGroupSize,
-                tipColor = style.tipColor
-            )
+            return when (kind) {
+                FlowerKind.SUNFLOWER -> Flower(
+                    coord = coord,
+                    variety = FlowerVariety.SUNFLOWER,
+                    petalColor = Color.parseColor("#FFA81C"),
+                    centerColor = Color.parseColor("#5A3410"),
+                    kind = kind,
+                    requiredGroupSize = requiredGroupSize,
+                    tipColor = Color.parseColor("#FFE066")
+                )
+                FlowerKind.GOLDEN -> Flower(
+                    coord = coord,
+                    variety = FlowerVariety.BUTTERCUP,
+                    petalColor = GOLDEN_PETAL,
+                    centerColor = GOLDEN_CENTER,
+                    kind = kind,
+                    requiredGroupSize = requiredGroupSize,
+                    tipColor = GOLDEN_TIP
+                )
+                FlowerKind.RAINBOW -> Flower(
+                    coord = coord,
+                    variety = FlowerVariety.COSMOS,
+                    petalColor = RAINBOW[0],
+                    centerColor = Color.parseColor("#FFF3B0"),
+                    kind = kind,
+                    requiredGroupSize = requiredGroupSize,
+                    tipColor = RAINBOW[3]
+                )
+                FlowerKind.REGULAR -> Flower(
+                    coord = coord,
+                    variety = style.variety,
+                    petalColor = style.petalColor,
+                    centerColor = style.centerColor,
+                    kind = kind,
+                    requiredGroupSize = requiredGroupSize,
+                    tipColor = style.tipColor
+                )
+            }
         }
     }
 }

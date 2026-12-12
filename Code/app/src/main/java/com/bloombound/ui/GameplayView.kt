@@ -16,6 +16,8 @@ import com.bloombound.audio.SoundManager
 import com.bloombound.board.GridPoint
 import com.bloombound.drawing.LoopValidationResult
 import com.bloombound.game.GameSession
+import com.bloombound.gameplay.Booster
+import com.bloombound.gameplay.ObjectiveManager
 
 class GameplayView(
     context: Context,
@@ -24,7 +26,8 @@ class GameplayView(
     private val onGuideClick: () -> Unit,
     private val onUndoClick: () -> Unit,
     private val onRestartClick: () -> Unit,
-    private val onLoopSubmitted: (List<GridPoint>) -> LoopValidationResult
+    private val onLoopSubmitted: (List<GridPoint>) -> LoopValidationResult,
+    private val onBooster: (Booster) -> Unit
 ) : LinearLayout(context) {
 
     private val levelSubtitle: TextView
@@ -36,6 +39,11 @@ class GameplayView(
     private val loopsText: TextView
     private lateinit var vineText: TextView
     private val undoButton: Button
+    private lateinit var objectiveText: TextView
+    private lateinit var secondaryText: TextView
+    private lateinit var pollenBar: ProgressBar
+    private lateinit var chargesText: TextView
+    private val boosterButtons = ArrayList<Button>()
     private val hintButton: ImageButton
 
     private var currentSession: GameSession? = null
@@ -137,6 +145,32 @@ class GameplayView(
             bottomMargin = d(4)
         })
 
+        // Objective panel: the garden's goal and its optional bonus goal
+        val objectiveCard = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setBackgroundResource(R.drawable.bg_panel_cream)
+            elevation = d(2).toFloat()
+            setPadding(d(16), d(6), d(16), d(6))
+        }
+        objectiveText = TextView(context).apply {
+            textSize = 12.5f
+            typeface = Style.strong(context)
+            setTextColor(Color.parseColor("#2E6B40"))
+        }
+        objectiveCard.addView(objectiveText)
+        secondaryText = TextView(context).apply {
+            textSize = 11.5f
+            typeface = Style.body(context)
+            setTextColor(Color.parseColor("#5A7060"))
+            visibility = android.view.View.GONE
+        }
+        objectiveCard.addView(secondaryText)
+        addView(objectiveCard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            marginStart = d(16)
+            marginEnd = d(16)
+            bottomMargin = d(4)
+        })
+
         // Center Canvas
         boardCanvas = BotanicalCanvasView(context, soundManager).apply {
             onLoopSubmitted = { pts -> this@GameplayView.onLoopSubmitted(pts) }
@@ -175,6 +209,64 @@ class GameplayView(
             setPadding(d(16), d(2), d(16), d(6))
         }
         addView(feedbackText)
+
+        // Pollen meter: fills as the garden blooms, and pays out garden charges
+        val pollenRow = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(d(18), d(2), d(18), d(2))
+        }
+        pollenRow.addView(TextView(context).apply {
+            text = "Pollen"
+            textSize = 11f
+            typeface = Style.strong(context)
+            setTextColor(Color.parseColor("#7A5E2A"))
+        })
+        pollenBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progressDrawable = context.getDrawable(R.drawable.bg_progress_bloom)
+        }
+        pollenRow.addView(pollenBar, LayoutParams(0, d(8), 1f).apply {
+            marginStart = d(8)
+            marginEnd = d(8)
+        })
+        chargesText = TextView(context).apply {
+            text = "0"
+            textSize = 14f
+            typeface = Style.strong(context)
+            setTextColor(Color.parseColor("#7A5E2A"))
+        }
+        pollenRow.addView(chargesText)
+        addView(pollenRow, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        // Garden abilities: earned with pollen, never bought
+        val boosterRow = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(d(12), d(2), d(12), d(2))
+        }
+        fun addBooster(booster: Booster, label: String) {
+            val b = Button(context).apply {
+                text = label
+                isAllCaps = false
+                textSize = 11.5f
+                typeface = Style.strong(context)
+                setTextColor(Color.parseColor("#24412D"))
+                setBackgroundResource(R.drawable.bg_button_secondary)
+                setOnClickListener { onBooster(booster) }
+            }
+            boosterButtons.add(b)
+            boosterRow.addView(b, LayoutParams(0, d(36), 1f).apply {
+                marginStart = d(4)
+                marginEnd = d(4)
+            })
+        }
+        addBooster(Booster.BUTTERFLY_ASSIST, "Assist")
+        addBooster(Booster.VINE_EXTENSION, "+Vine")
+        addBooster(Booster.FLOWER_BOOST, "Bloom")
+        addView(boosterRow, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = d(2)
+        })
 
         // Bottom HUD & Actions
         val bottomCard = LinearLayout(context).apply {
@@ -269,6 +361,47 @@ class GameplayView(
         bloomCountText.text = "Flowers Bloomed: $bloomed / $req"
         bloomProgress.progress = ((bloomed * 100f) / req.coerceAtLeast(1)).toInt()
 
+        val goals = ObjectiveManager.progressList(
+            level = session.level,
+            bloomedCount = bloomed,
+            rainbowBloomed = session.board.bloomedRainbowCount(),
+            goldenBloomed = session.board.bloomedGoldenCount(),
+            comboBest = session.comboBest,
+            loopsUsed = session.completedLoops.size
+        )
+        val primary = goals.firstOrNull()
+        objectiveText.text = if (primary == null) {
+            ""
+        } else {
+            val mark = if (primary.done) "Goal complete · " else ""
+            "$mark${primary.objective.description}  (${primary.status})"
+        }
+        objectiveText.setTextColor(
+            if (primary?.done == true) Color.parseColor("#2E6B40") else Color.parseColor("#3C5A44")
+        )
+        val bonus = goals.getOrNull(1)
+        if (bonus == null) {
+            secondaryText.visibility = android.view.View.GONE
+        } else {
+            secondaryText.visibility = android.view.View.VISIBLE
+            secondaryText.text = if (bonus.done) {
+                "Bonus complete · ${bonus.objective.description}"
+            } else {
+                "Bonus · ${bonus.objective.description} (${bonus.status})"
+            }
+            secondaryText.setTextColor(
+                if (bonus.done) Color.parseColor("#2E6B40") else Color.parseColor("#7A6A48")
+            )
+        }
+
+        pollenBar.progress = session.pollen
+        chargesText.text = "⚘ ${session.charges}"
+        val canBoost = session.charges > 0
+        for (b in boosterButtons) {
+            b.isEnabled = canBoost
+            b.alpha = if (canBoost) 1f else 0.45f
+        }
+
         loopsText.text = session.remainingLoops.toString()
         vineText.text = session.remainingVine.toString()
         vineText.setTextColor(Color.parseColor("#1B3724"))
@@ -278,6 +411,23 @@ class GameplayView(
 
         boardCanvas.setSession(session)
         updateHintDisplay()
+    }
+
+    fun showMessage(text: String, isError: Boolean) {
+        feedbackText.text = text
+        feedbackText.setTextColor(
+            if (isError) Color.parseColor("#B54638") else Color.parseColor("#396146")
+        )
+    }
+
+    fun highlightHint(coord: com.bloombound.board.CellCoord?) {
+        boardCanvas.hintCoord = coord
+        boardCanvas.invalidate()
+    }
+
+    fun celebrateCombo(label: String?, count: Int) {
+        if (label == null) return
+        boardCanvas.celebrateCombo(label, count)
     }
 
     private fun updateHintButtonVisual() {

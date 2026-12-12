@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.bloombound.audio.SoundManager
 import com.bloombound.board.BoardMetrics
+import com.bloombound.board.CellCoord
 import com.bloombound.board.BoardRenderer
 import com.bloombound.board.FlashStroke
 import com.bloombound.board.FloatingBanner
@@ -32,6 +33,7 @@ class BotanicalCanvasView(
     var onFeedback: ((String?, Boolean) -> Unit)? = null
     var onActiveVineChanged: ((Int) -> Unit)? = null
     var hapticsEnabled: Boolean = true
+    var hintCoord: CellCoord? = null
 
     private val renderer = BoardRenderer()
     private var inputHandler = VineInputHandler(5, 5)
@@ -252,7 +254,8 @@ class BotanicalCanvasView(
             bloomProgressMap = bloomProgressMap,
             particles = particles,
             banners = banners,
-            flash = flash
+            flash = flash,
+            hintCoord = hintCoord
         )
     }
 
@@ -352,6 +355,38 @@ class BotanicalCanvasView(
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    /** A short burst of petals and a label in the middle of the garden. */
+    fun celebrateCombo(text: String, rank: Int) {
+        val s = session ?: return
+        val cx = metrics.boardLeft + s.board.cols * metrics.cellSize / 2f
+        val cy = metrics.boardTop + s.board.rows * metrics.cellSize / 2f
+        val color = when {
+            rank >= 4 -> Color.parseColor("#8E5CE0")
+            rank == 3 -> Color.parseColor("#E0559A")
+            rank == 2 -> Color.parseColor("#F09A2A")
+            else -> Color.parseColor("#3E9E5C")
+        }
+        banners.add(FloatingBanner(x = cx, y = cy, text = text, color = color))
+        val burst = 10 + rank * 8
+        for (i in 0 until burst) {
+            val angle = (2.0 * PI * i) / burst
+            val speed = 70f + (i % 4) * 34f
+            particles.add(
+                PollenParticle(
+                    x = cx,
+                    y = cy,
+                    vx = (cos(angle) * speed).toFloat(),
+                    vy = (sin(angle) * speed).toFloat() - 30f,
+                    radius = 3.2f + (i % 3) * 1.6f,
+                    color = if (i % 2 == 0) color else Color.parseColor("#FFF0A8"),
+                    life = 0f,
+                    maxLife = 0.8f + (i % 3) * 0.15f
+                )
+            )
+        }
+        startAnimationLoop()
     }
 
     private fun triggerHaptic(constant: Int) {
