@@ -19,7 +19,8 @@ class MainMenuView(
     private val onPlayClick: () -> Unit,
     private val onLevelSelectClick: () -> Unit,
     private val onGuideClick: () -> Unit,
-    private val onSettingsClick: () -> Unit
+    private val onSettingsClick: () -> Unit,
+    private val onCollectionClick: () -> Unit = onLevelSelectClick
 ) : FrameLayout(context) {
 
     var startLevelNumber: Int = 1
@@ -136,8 +137,8 @@ class MainMenuView(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
         }
-        menu.addView(pill("Select Level", BloomIconView.Kind.GRID, onLevelSelectClick))
-        menu.addView(pill("Garden Collection", BloomIconView.Kind.FLOWER, onLevelSelectClick))
+        menu.addView(pill("Garden Map", BloomIconView.Kind.GRID, onLevelSelectClick))
+        menu.addView(pill("Garden Collection", BloomIconView.Kind.FLOWER, onCollectionClick))
         menu.addView(pill("Settings", BloomIconView.Kind.GEAR, onSettingsClick))
         menu.addView(pill("Help", BloomIconView.Kind.HELP, onGuideClick))
         column.addView(menu, LinearLayout.LayoutParams(d(240f), ViewGroup.LayoutParams.WRAP_CONTENT).apply {

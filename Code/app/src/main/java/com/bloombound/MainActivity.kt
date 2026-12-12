@@ -18,6 +18,7 @@ import com.bloombound.game.GameController
 import com.bloombound.game.GameSession
 import com.bloombound.game.ScreenState
 import com.bloombound.gameplay.Booster
+import com.bloombound.ui.GardenCollectionDialog
 import com.bloombound.levels.LevelRepository
 import com.bloombound.progression.ProgressManager
 import com.bloombound.ui.GameplayView
@@ -80,6 +81,10 @@ class MainActivity : AppCompatActivity() {
             onGuideClick = {
                 soundManager.playButtonClick()
                 showFieldGuide()
+            },
+            onCollectionClick = {
+                soundManager.playButtonClick()
+                showGardenCollection()
             },
             onSettingsClick = {
                 soundManager.playButtonClick()
@@ -222,6 +227,10 @@ class MainActivity : AppCompatActivity() {
             GameSession.SessionOutcome.ACTIVE -> Unit
         }
         return outcome.validation
+    }
+
+    private fun showGardenCollection() {
+        GardenCollectionDialog(this, progressManager, LevelRepository.levels).show()
     }
 
     private fun handleBooster(booster: Booster) {

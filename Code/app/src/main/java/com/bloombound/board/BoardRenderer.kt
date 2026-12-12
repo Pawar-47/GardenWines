@@ -126,6 +126,20 @@ class BoardRenderer {
         val top = metrics.boardTop
         val gap = (cell * 0.035f).coerceIn(1.5f, 5f)
 
+        // The whole bed is turned earth, so no gap ever shows the frame behind it
+        rect.set(left, top, left + cols * cell, top + rows * cell)
+        fill.shader = LinearGradient(
+            rect.left, rect.top, rect.right, rect.bottom,
+            intArrayOf(soilLight, soilMid, soilDark),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(rect, cell * 0.16f, cell * 0.16f, fill)
+        fill.shader = null
+        stroke.strokeWidth = 2f
+        stroke.color = soilGap
+        canvas.drawRoundRect(rect, cell * 0.16f, cell * 0.16f, stroke)
+
         // Soil tiles
         fill.shader = null
         for (r in 0 until rows) {
