@@ -18,11 +18,7 @@ import com.bloombound.R
  */
 class MeadowDrawable(context: Context, private val veil: Int = 0) : Drawable() {
 
-    private val bitmap: Bitmap? = try {
-        BitmapFactory.decodeResource(context.resources, R.drawable.garden_meadow)
-    } catch (e: Exception) {
-        null
-    }
+    private val bitmap: Bitmap? = load(context)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val veilPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dst = RectF()
@@ -59,4 +55,20 @@ class MeadowDrawable(context: Context, private val veil: Int = 0) : Drawable() {
     }
 
     override fun getOpacity(): Int = PixelFormat.OPAQUE
+
+    private companion object {
+        /** Decoded once and shared by every screen that shows the garden. */
+        private var cached: Bitmap? = null
+
+        fun load(context: Context): Bitmap? {
+            cached?.let { return it }
+            val decoded = try {
+                BitmapFactory.decodeResource(context.resources, R.drawable.garden_meadow)
+            } catch (e: Exception) {
+                null
+            }
+            cached = decoded
+            return decoded
+        }
+    }
 }
