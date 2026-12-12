@@ -2,17 +2,18 @@ package com.bloombound.ui
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.Typeface
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.bloombound.R
 
+/**
+ * Home screen from bloombound_home.html: carved BloomBound sign, the tagline,
+ * a monarch butterfly, the glossy Play pill and four parchment menu buttons.
+ */
 class MainMenuView(
     context: Context,
     private val onPlayClick: () -> Unit,
@@ -21,133 +22,163 @@ class MainMenuView(
     private val onSettingsClick: () -> Unit
 ) : FrameLayout(context) {
 
-    private val playButton: Button
+    var startLevelNumber: Int = 1
+        set(value) {
+            field = value
+            playLevelText.text = "Level $value"
+        }
+
+    private val playLevelText: TextView
+
+    private fun d(value: Float): Int = Style.dp(context, value)
 
     init {
-        background = GardenBackdropDrawable(context, 0)
+        background = GardenBackdropDrawable(context, variant = 0)
 
-        val dp = resources.displayMetrics.density
-        fun d(v: Int) = (v * dp).toInt()
-
-        val topActions = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-        }
-
-        val guideBtn = ImageButton(context).apply {
-            setImageResource(R.drawable.ic_help)
-            setBackgroundResource(R.drawable.bg_button_secondary)
-            contentDescription = "Field Guide"
-            setPadding(d(11), d(11), d(11), d(11))
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            setOnClickListener { onGuideClick() }
-        }
-        topActions.addView(guideBtn, LinearLayout.LayoutParams(d(46), d(46)).apply {
-            marginEnd = d(10)
-        })
-
-        val settingsBtn = ImageButton(context).apply {
-            setImageResource(R.drawable.ic_settings)
-            setBackgroundResource(R.drawable.bg_button_secondary)
-            contentDescription = "Settings"
-            setPadding(d(11), d(11), d(11), d(11))
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            setOnClickListener { onSettingsClick() }
-        }
-        topActions.addView(settingsBtn, LinearLayout.LayoutParams(d(46), d(46)))
-
-        addView(
-            topActions,
-            LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.TOP or Gravity.END
-                topMargin = d(18)
-                marginEnd = d(18)
-            }
-        )
-
-        val centerCol = LinearLayout(context).apply {
+        val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(d(28), d(24), d(28), d(24))
+            setPadding(d(16f), d(22f), d(16f), d(22f))
         }
+        addView(column, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        val emblem = ImageView(context).apply {
-            setImageResource(R.drawable.ic_bloombound_emblem)
+        // Sign crest: leafy vine with a pink blossom
+        column.addView(
+            VineCrestView(context),
+            LinearLayout.LayoutParams(d(150f), d(52f)).apply { bottomMargin = -d(16f) }
+        )
+
+        // Carved wooden plaque
+        val plaque = FrameLayout(context).apply {
+            setBackgroundResource(R.drawable.bg_plaque_wood)
+            minimumHeight = d(70f)
         }
-        centerCol.addView(emblem, LinearLayout.LayoutParams(d(86), d(62)).apply {
-            bottomMargin = d(12)
-        })
+        plaque.addView(
+            PlaqueTitleView(context, "BloomBound", 32f),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        column.addView(plaque, LinearLayout.LayoutParams(d(330f), d(74f)))
 
-        val title = TextView(context).apply {
-            text = "BLOOMBOUND"
-            textSize = 36f
+        // Tagline
+        val tagline = TextView(context).apply {
+            text = "Draw • Bloom • Enjoy"
+            textSize = 16f
             typeface = Style.display(context)
-            setTextColor(Color.parseColor("#1B3724"))
+            setTextColor(Style.PARCHMENT_INK)
             gravity = Gravity.CENTER
-            letterSpacing = 0.04f
+            setShadowLayer(4f, 0f, 1f, Color.parseColor("#FFFBF0"))
         }
-        centerCol.addView(title)
-
-        val subtitle = TextView(context).apply {
-            text = context.getString(R.string.tagline)
-            textSize = 15f
-            typeface = Style.body(context)
-            setTextColor(Color.parseColor("#35523D"))
-            gravity = Gravity.CENTER
-        }
-        centerCol.addView(subtitle, LinearLayout.LayoutParams(d(280), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = d(10)
-            bottomMargin = d(30)
+        column.addView(tagline, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = d(8f)
         })
 
-        playButton = Button(context).apply {
+        // Butterfly accent
+        column.addView(
+            MonarchView(context),
+            LinearLayout.LayoutParams(d(64f), d(56f)).apply {
+                topMargin = d(6f)
+                gravity = Gravity.END
+                marginEnd = d(18f)
+            }
+        )
+
+        column.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
+
+        // Play pill with its own blossom accent
+        val playHolder = FrameLayout(context)
+        val play = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_play_pill)
+            isClickable = true
+            setOnClickListener {
+                onPlayClick()
+                bounce(this)
+            }
+            setPadding(d(18f), d(8f), d(22f), d(8f))
+        }
+        play.addView(
+            BloomIconView(context, BloomIconView.Kind.PLAY, Color.WHITE),
+            LinearLayout.LayoutParams(d(34f), d(34f)).apply { marginEnd = d(12f) }
+        )
+        val playTextColumn = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        playTextColumn.addView(TextView(context).apply {
             text = "Play"
-            textSize = 17f
-            isAllCaps = false
-            typeface = Style.strong(context)
-            setTextColor(Color.parseColor("#FAF6EE"))
-            setBackgroundResource(R.drawable.bg_button_primary)
-            elevation = d(6).toFloat()
-            setOnClickListener { onPlayClick() }
+            textSize = 26f
+            typeface = Style.display(context)
+            setTextColor(Color.WHITE)
+        })
+        playLevelText = TextView(context).apply {
+            text = "Level $startLevelNumber"
+            textSize = 13f
+            typeface = Style.body(context)
+            setTextColor(Color.parseColor("#F8FFEF"))
         }
-        centerCol.addView(playButton, LinearLayout.LayoutParams(d(248), d(56)).apply {
-            bottomMargin = d(12)
+        playTextColumn.addView(playLevelText)
+        play.addView(playTextColumn)
+        playHolder.addView(play, FrameLayout.LayoutParams(d(270f), d(64f)).apply { gravity = Gravity.CENTER })
+        playHolder.addView(
+            DaisyView(context),
+            FrameLayout.LayoutParams(d(38f), d(38f)).apply {
+                gravity = Gravity.TOP or Gravity.END
+                topMargin = 0
+                marginEnd = d(4f)
+            }
+        )
+        column.addView(playHolder, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = d(6f)
         })
 
-        val levelsBtn = Button(context).apply {
-            text = "Select Level"
-            textSize = 15f
-            isAllCaps = false
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#213E2A"))
-            setBackgroundResource(R.drawable.bg_button_secondary)
-            setOnClickListener { onLevelSelectClick() }
+        // Secondary menu
+        val menu = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
         }
-        centerCol.addView(levelsBtn, LinearLayout.LayoutParams(d(248), d(50)))
-
-        addView(
-            centerCol,
-            LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.CENTER
-            }
-        )
-
-        val footerHint = TextView(context).apply {
-            text = "Drag along grid corners to close loops around buds"
-            textSize = 12f
-            setTextColor(Color.parseColor("#4D6654"))
-            gravity = Gravity.CENTER
-        }
-        addView(
-            footerHint,
-            LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                bottomMargin = d(22)
-            }
-        )
+        menu.addView(pill("Select Level", BloomIconView.Kind.GRID, onLevelSelectClick))
+        menu.addView(pill("Garden Collection", BloomIconView.Kind.FLOWER, onLevelSelectClick))
+        menu.addView(pill("Settings", BloomIconView.Kind.GEAR, onSettingsClick))
+        menu.addView(pill("Help", BloomIconView.Kind.HELP, onGuideClick))
+        column.addView(menu, LinearLayout.LayoutParams(d(240f), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = d(12f)
+        })
     }
 
-    fun updateHighestUnlocked(levelId: Int) {
-        playButton.text = "Play · Level $levelId"
+    fun updateHighestUnlocked(level: Int) {
+        startLevelNumber = level
+    }
+
+    private fun pill(label: String, icon: BloomIconView.Kind, action: () -> Unit): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_parchment_pill)
+            isClickable = true
+            setOnClickListener {
+                action()
+                bounce(this)
+            }
+        }
+        row.addView(
+            BloomIconView(context, icon, Style.WOOD_MID),
+            LinearLayout.LayoutParams(d(20f), d(20f)).apply { marginEnd = d(8f) }
+        )
+        row.addView(TextView(context).apply {
+            text = label
+            textSize = 14f
+            typeface = Style.body(context)
+            setTextColor(Style.PARCHMENT_INK)
+        })
+        val params = LinearLayout.LayoutParams(d(240f), d(44f))
+        params.topMargin = d(8f)
+        row.layoutParams = params
+        return row
+    }
+
+    private fun bounce(view: View) {
+        view.animate().translationY(d(2f).toFloat()).setDuration(90).withEndAction {
+            view.animate().translationY(0f).setDuration(90).start()
+        }.start()
     }
 }

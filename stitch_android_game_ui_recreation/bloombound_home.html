@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloomBound - Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'wood-dark': '#5C3317',
+        'wood-mid': '#8F4E00',
+        'wood-light': '#C97A2B',
+        'parchment': '#FBF0D9',
+        'parchment-edge': '#E6CFA3',
+        'parchment-ink': '#4A2C11',
+        'gold-shine': '#FFD84D',
+        'gold-deep': '#E59400',
+        'leaf-bright': '#60C044',
+        'leaf-deep': '#186E00',
+        'soil-light': '#8B5A2B',
+        'soil-dark': '#5C3818',
+        'blossom-pink': '#F55690',
+        'sky-blue': '#7CC6FE',
+        'light-primary': '#176B00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#248707',
+        'light-on-primary-container': '#F8FFEF',
+        'light-secondary': '#8F4E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDA552',
+        'light-on-secondary-container': '#703C00',
+        'light-tertiary': '#AF1C5B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D03974',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#25190F',
+        'light-surface': '#FFF8F5',
+        'light-surface-dim': '#ECD6C4',
+        'light-surface-bright': '#FFF8F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF1E8',
+        'light-surface-container': '#FFEADA',
+        'light-surface-container-high': '#FBE4D2',
+        'light-surface-container-highest': '#F5DECD',
+        'light-on-surface': '#25190F',
+        'light-surface-variant': '#DBE6D1',
+        'light-on-surface-variant': '#3F4A3A',
+        'light-outline': '#6F7A68',
+        'light-outline-variant': '#BFCAB5',
+        'light-inverse-surface': '#3B2E22',
+        'light-inverse-on-surface': '#FFEEE1',
+        'light-inverse-primary': '#7ADD5C',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#7ADD5C',
+        'dark-on-primary': '#083900',
+        'dark-primary-container': '#44A42A',
+        'dark-on-primary-container': '#052B00',
+        'dark-secondary': '#FFB779',
+        'dark-on-secondary': '#4C2700',
+        'dark-secondary-container': '#995400',
+        'dark-on-secondary-container': '#FFDEC5',
+        'dark-tertiary': '#FFB1C5',
+        'dark-on-tertiary': '#650030',
+        'dark-tertiary-container': '#F55690',
+        'dark-on-tertiary-container': '#4E0023',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1C1107',
+        'dark-on-background': '#F5DECD',
+        'dark-surface': '#1C1107',
+        'dark-surface-dim': '#1C1107',
+        'dark-surface-bright': '#44372A',
+        'dark-surface-container-lowest': '#160C04',
+        'dark-surface-container-low': '#25190F',
+        'dark-surface-container': '#291D12',
+        'dark-surface-container-high': '#34271C',
+        'dark-surface-container-highest': '#403226',
+        'dark-on-surface': '#F5DECD',
+        'dark-surface-variant': '#3F4A3A',
+        'dark-on-surface-variant': '#BFCAB5',
+        'dark-outline': '#899481',
+        'dark-outline-variant': '#3F4A3A',
+        'dark-inverse-surface': '#F5DECD',
+        'dark-inverse-on-surface': '#3B2E22',
+        'dark-inverse-primary': '#186E00',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Sono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg': ['34px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '30px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'button-press': '90ms',
+        'bloom-pop': '280ms',
+        'panel-enter': '220ms',
+      },
+      transitionDelay: {
+        'button-press': '0ms',
+        'bloom-pop': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'button-press': 'ease-out',
+        'bloom-pop': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&amp;family=Capriola&amp;family=Sono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .bloom-logo-text {
+      text-shadow:
+        0 2px 0 #5C3317,
+        0 -1px 0 #5C3317,
+        2px 0 0 #5C3317,
+        -2px 0 0 #5C3317,
+        0 4px 6px rgba(37, 25, 15, 0.45);
+    }
+    .wood-plank-bg {
+      background: linear-gradient(180deg, #7A421D 0%, #5C3317 55%, #47250E 100%);
+    }
+    .play-pill-bg {
+      background: linear-gradient(180deg, #2E8F12 0%, #207508 55%, #176B00 100%);
+    }
+    .parchment-pill-bg {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FBF0D9 65%, #EED9B3 100%);
+    }
+    .tagline-halo {
+      text-shadow: 0 1px 4px rgba(255, 251, 240, 0.95), 0 0 8px rgba(255, 251, 240, 0.85);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="relative min-h-[884px] w-full max-w-[390px] mx-auto overflow-hidden flex flex-col justify-between px-page-margin pt-gutter-xl pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Scenic Meadow Background -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDuBLVKEWVbkJL7TVEfHkf-AWDF3TmNzmK5u5VGyoQswnTFVYuM3jwS_5E57vKGsRgaqZBcXTeY0kzqK-PVruPJPzSkDIS5jtWw1Qu_gEsDHrGpJTQjNVv6SCMuZ9E6Dctat7xU_EammLwtTSZBVa-PnKFa1vfeOQeMErrOiLWBA-fAUG0oET3XkUFiDgVKWxsws3sPmpaTU0ijP96O2R-ISLGm9DDC1F60gdqor4mdiUQlVHnBA" alt="Sunlit spring meadow with cozy cottage and wildflowers" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none">
+
+    <!-- Top Brand Signpost & Tagline -->
+    <header class="relative z-10 flex flex-col items-center pt-gutter-md">
+      <!-- Wooden Sign Container -->
+      <div class="relative w-full max-w-[330px] flex flex-col items-center">
+        <!-- Top Pink Blossom & Vines -->
+        <svg class="w-36 h-12 -mb-5 z-20 drop-shadow" viewBox="0 0 160 56" fill="none" aria-hidden="true">
+          <path d="M22 46 C40 28, 60 22, 80 26 C100 22, 120 28, 138 46" stroke="#186E00" stroke-width="5" stroke-linecap="round"></path>
+          <ellipse cx="44" cy="30" rx="11" ry="6" transform="rotate(-24 44 30)" fill="#60C044" stroke="#186E00" stroke-width="2"></ellipse>
+          <ellipse cx="116" cy="30" rx="11" ry="6" transform="rotate(24 116 30)" fill="#60C044" stroke="#186E00" stroke-width="2"></ellipse>
+          <ellipse cx="62" cy="24" rx="9" ry="5" transform="rotate(-12 62 24)" fill="#7ADD5C" stroke="#186E00" stroke-width="1.5"></ellipse>
+          <ellipse cx="98" cy="24" rx="9" ry="5" transform="rotate(12 98 24)" fill="#7ADD5C" stroke="#186E00" stroke-width="1.5"></ellipse>
+          <!-- Pink 5-petal flower -->
+          <g transform="translate(80,26)">
+            <circle cx="0" cy="-13" r="10" fill="#F55690" stroke="#AF1C5B" stroke-width="1.5"></circle>
+            <circle cx="12" cy="-4" r="10" fill="#FF84AA" stroke="#AF1C5B" stroke-width="1.5"></circle>
+            <circle cx="8" cy="10" r="10" fill="#F55690" stroke="#AF1C5B" stroke-width="1.5"></circle>
+            <circle cx="-8" cy="10" r="10" fill="#F55690" stroke="#AF1C5B" stroke-width="1.5"></circle>
+            <circle cx="-12" cy="-4" r="10" fill="#FF84AA" stroke="#AF1C5B" stroke-width="1.5"></circle>
+            <circle cx="0" cy="0" r="7" fill="#FFD84D" stroke="#8F4E00" stroke-width="1.5"></circle>
+          </g>
+        </svg>
+
+        <!-- Carved Wooden Plaque -->
+        <div data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative w-full py-gutter-md px-gutter-lg rounded-lg wood-plank-bg border-4 border-wood-dark shadow-[0_6px_0_#5C3317,0_10px_18px_rgba(37,25,15,0.35)] flex items-center justify-center">
+          <!-- Corner vine leaves -->
+          <svg class="absolute -left-3 -bottom-2 w-8 h-8 pointer-events-none" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <ellipse cx="14" cy="20" rx="10" ry="5" transform="rotate(-35 14 20)" fill="#60C044" stroke="#186E00" stroke-width="2"></ellipse>
+            <ellipse cx="22" cy="24" rx="8" ry="4" transform="rotate(15 22 24)" fill="#7ADD5C" stroke="#186E00" stroke-width="1.5"></ellipse>
+          </svg>
+          <svg class="absolute -right-3 -bottom-2 w-8 h-8 pointer-events-none" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <ellipse cx="22" cy="20" rx="10" ry="5" transform="rotate(35 22 20)" fill="#60C044" stroke="#186E00" stroke-width="2"></ellipse>
+            <ellipse cx="14" cy="24" rx="8" ry="4" transform="rotate(-15 14 24)" fill="#7ADD5C" stroke="#186E00" stroke-width="1.5"></ellipse>
+          </svg>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-gold-shine bloom-logo-text tracking-wide text-center">BloomBound</h1>
+        </div>
+      </div>
+
+      <!-- Subtitle Tagline -->
+      <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="title-md" class="mt-gutter-sm font-title text-title-md text-parchment-ink tagline-halo text-center">Draw • Bloom • Enjoy</p>
+    </header>
+
+    <!-- Monarch Butterfly Accent -->
+    <div class="relative z-10 flex justify-end pr-gutter-sm my-auto">
+      <svg class="w-16 h-14 drop-shadow-md -rotate-12" viewBox="0 0 80 68" fill="none" aria-hidden="true">
+        <path d="M38 34 C24 10, 4 8, 8 28 C10 38, 26 40, 38 36 Z" fill="#ED9746" stroke="#25190F" stroke-width="2.5"></path>
+        <path d="M42 34 C56 10, 76 8, 72 28 C70 38, 54 40, 42 36 Z" fill="#ED9746" stroke="#25190F" stroke-width="2.5"></path>
+        <path d="M38 38 C24 40, 12 52, 22 60 C30 65, 36 52, 38 40 Z" fill="#FFD84D" stroke="#25190F" stroke-width="2.5"></path>
+        <path d="M42 38 C56 40, 68 52, 58 60 C50 65, 44 52, 42 40 Z" fill="#FFD84D" stroke="#25190F" stroke-width="2.5"></path>
+        <ellipse cx="40" cy="36" rx="3" ry="14" fill="#25190F"></ellipse>
+        <path d="M38 22 Q32 14 28 15" stroke="#25190F" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M42 22 Q48 14 52 15" stroke="#25190F" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </div>
+
+    <!-- Bottom Action Stack -->
+    <section class="relative z-10 flex flex-col items-center gap-gutter-md pb-gutter-sm">
+      <!-- Primary Play CTA -->
+      <div class="relative w-full max-w-[270px]">
+        <!-- Top-right blossom accent -->
+        <svg class="absolute -top-4 -right-2 w-10 h-10 z-20 pointer-events-none drop-shadow" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="10" r="7" fill="#F55690" stroke="#AF1C5B" stroke-width="1.5"></circle>
+          <circle cx="29" cy="17" r="7" fill="#FF84AA" stroke="#AF1C5B" stroke-width="1.5"></circle>
+          <circle cx="25" cy="27" r="7" fill="#F55690" stroke="#AF1C5B" stroke-width="1.5"></circle>
+          <circle cx="15" cy="27" r="7" fill="#F55690" stroke="#AF1C5B" stroke-width="1.5"></circle>
+          <circle cx="11" cy="17" r="7" fill="#FF84AA" stroke="#AF1C5B" stroke-width="1.5"></circle>
+          <circle cx="20" cy="20" r="5" fill="#FFD84D" stroke="#8F4E00" stroke-width="1.5"></circle>
+        </svg>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full py-gutter-md px-gutter-xl rounded-full play-pill-bg text-light-on-primary border-4 border-leaf-deep shadow-[0_5px_0_#186E00,0_10px_16px_rgba(37,25,15,0.35)] flex items-center justify-center gap-gutter-md transition-transform duration-button-press ease-button-press hover:brightness-105 active:translate-y-1">
+          <span class="material-symbols-outlined text-display-lg-mobile text-light-on-primary drop-shadow" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+          <span class="flex flex-col items-start leading-none">
+            <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-primary drop-shadow">Play</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">Level 1</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Secondary Menu Buttons -->
+      <nav class="w-full max-w-[240px] flex flex-col gap-gutter-sm" aria-label="Main Menu">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full py-gutter-sm px-gutter-lg rounded-full parchment-pill-bg text-parchment-ink border-2 border-parchment-edge shadow-[0_4px_0_#8F4E00,0_6px_12px_rgba(37,25,15,0.22)] flex items-center justify-center gap-gutter-sm transition-transform duration-button-press ease-button-press hover:brightness-105 active:translate-y-0.5">
+          <span class="material-symbols-outlined text-title-md text-wood-mid" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">grid_view</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-parchment-ink">Select Level</span>
+        </button>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full py-gutter-sm px-gutter-lg rounded-full parchment-pill-bg text-parchment-ink border-2 border-parchment-edge shadow-[0_4px_0_#8F4E00,0_6px_12px_rgba(37,25,15,0.22)] flex items-center justify-center gap-gutter-sm transition-transform duration-button-press ease-button-press hover:brightness-105 active:translate-y-0.5">
+          <span class="material-symbols-outlined text-title-md text-wood-mid" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">local_florist</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-parchment-ink">Garden Collection</span>
+        </button>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full py-gutter-sm px-gutter-lg rounded-full parchment-pill-bg text-parchment-ink border-2 border-parchment-edge shadow-[0_4px_0_#8F4E00,0_6px_12px_rgba(37,25,15,0.22)] flex items-center justify-center gap-gutter-sm transition-transform duration-button-press ease-button-press hover:brightness-105 active:translate-y-0.5">
+          <span class="material-symbols-outlined text-title-md text-wood-mid" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-parchment-ink">Settings</span>
+        </button>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full py-gutter-sm px-gutter-lg rounded-full parchment-pill-bg text-parchment-ink border-2 border-parchment-edge shadow-[0_4px_0_#8F4E00,0_6px_12px_rgba(37,25,15,0.22)] flex items-center justify-center gap-gutter-sm transition-transform duration-button-press ease-button-press hover:brightness-105 active:translate-y-0.5">
+          <span class="material-symbols-outlined text-title-md text-wood-mid" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">help</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-parchment-ink">Help</span>
+        </button>
+      </nav>
+    </section>
+  </main>
+
+
+</body></html>

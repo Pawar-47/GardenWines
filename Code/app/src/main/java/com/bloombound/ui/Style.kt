@@ -3,58 +3,74 @@ package com.bloombound.ui
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.util.TypedValue
 import androidx.core.content.res.ResourcesCompat
 import com.bloombound.R
 
 /**
- * Central visual identity for Bloombound: bundled typefaces and the blossom palette.
- * Keeping the tokens in one place lets every screen share a single, coherent look.
+ * Design tokens from stitch_android_game_ui_recreation/bloombound_design_system.md:
+ * carved wood, warm parchment, sunlit meadow greens, sakura blossoms and gold.
  */
 object Style {
 
-    // ---- Typefaces (bundled, OFL licensed) --------------------------------
+    val WOOD_DARK = Color.parseColor("#5C3317")
+    val WOOD_MID = Color.parseColor("#8F4E00")
+    val WOOD_LIGHT = Color.parseColor("#C97A2B")
+    val PARCHMENT = Color.parseColor("#FBF0D9")
+    val PARCHMENT_EDGE = Color.parseColor("#E6CFA3")
+    val PARCHMENT_INK = Color.parseColor("#4A2C11")
+    val GOLD_SHINE = Color.parseColor("#FFD84D")
+    val GOLD_DEEP = Color.parseColor("#E59400")
+    val LEAF_BRIGHT = Color.parseColor("#60C044")
+    val LEAF_GLOW = Color.parseColor("#7ADD5C")
+    val LEAF_DEEP = Color.parseColor("#186E00")
+    val SOIL_LIGHT = Color.parseColor("#8B5A2B")
+    val SOIL_MID = Color.parseColor("#754920")
+    val SOIL_DARK = Color.parseColor("#5C3818")
+    val BLOSSOM_PINK = Color.parseColor("#F55690")
+    val BLOSSOM_LIGHT = Color.parseColor("#FF84AA")
+    val BLOSSOM_DARK = Color.parseColor("#AF1C5B")
+    val SKY_BLUE = Color.parseColor("#7CC6FE")
+    val SURFACE = Color.parseColor("#FFF8F5")
+    val SURFACE_DIM = Color.parseColor("#ECD6C4")
+    val ON_SURFACE = Color.parseColor("#25190F")
+    val ON_SURFACE_VARIANT = Color.parseColor("#3F4A3A")
+    val OUTLINE = Color.parseColor("#6F7A68")
+    val OUTLINE_VARIANT = Color.parseColor("#BFCAB5")
+    val LOCKED = Color.parseColor("#899481")
+
     private var displayFace: Typeface? = null
     private var bodyFace: Typeface? = null
-    private var boldFace: Typeface? = null
+    private var strongFace: Typeface? = null
+    private var monoFace: Typeface? = null
 
-    /** Elegant high-contrast serif, used for titles and headings. */
+    /** Boogaloo: display and headline type. */
     fun display(context: Context): Typeface =
-        displayFace ?: (ResourcesCompat.getFont(context, R.font.dm_serif_display) ?: Typeface.SERIF)
+        displayFace ?: (ResourcesCompat.getFont(context, R.font.boogaloo) ?: Typeface.DEFAULT_BOLD)
             .also { displayFace = it }
 
-    /** Humanist sans, used for body copy. */
+    /** Capriola is replaced by the bundled rounded body face. */
     fun body(context: Context): Typeface =
-        bodyFace ?: (ResourcesCompat.getFont(context, R.font.lato_regular) ?: Typeface.SANS_SERIF)
+        bodyFace ?: (ResourcesCompat.getFont(context, R.font.lato_regular) ?: Typeface.DEFAULT)
             .also { bodyFace = it }
 
     fun strong(context: Context): Typeface =
-        boldFace ?: (ResourcesCompat.getFont(context, R.font.lato_bold) ?: Typeface.DEFAULT_BOLD)
-            .also { boldFace = it }
+        strongFace ?: (ResourcesCompat.getFont(context, R.font.lato_bold) ?: Typeface.DEFAULT_BOLD)
+            .also { strongFace = it }
 
-    // ---- Palette ----------------------------------------------------------
-    val ink = Color.parseColor("#12291B")
-    val inkSoft = Color.parseColor("#31513C")
-    val mossText = Color.parseColor("#5B7765")
+    /** Tabular counters: `0 / 25`, `3`, `40`. */
+    fun mono(context: Context): Typeface =
+        monoFace ?: Typeface.create(Typeface.MONOSPACE, Typeface.BOLD).also { monoFace = it }
 
-    val leaf = Color.parseColor("#2E7D46")
-    val leafBright = Color.parseColor("#4FAE63")
-    val leafLight = Color.parseColor("#8AD186")
+    fun dp(context: Context, value: Float): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        value,
+        context.resources.displayMetrics
+    ).toInt()
 
-    val rose = Color.parseColor("#EE5C8C")
-    val blush = Color.parseColor("#F7AEC6")
-    val gold = Color.parseColor("#F2B62A")
-    val amber = Color.parseColor("#E08B2A")
-    val coral = Color.parseColor("#F2684A")
-    val violet = Color.parseColor("#8E6BD8")
-    val sky = Color.parseColor("#4FA3E6")
-    val teal = Color.parseColor("#2FB49A")
-
-    val cream = Color.parseColor("#FFFCF2")
-    val parchment = Color.parseColor("#F6ECD6")
-    val border = Color.parseColor("#E2D3B4")
-
-    /** A rotating accent set used for chips, badges and decorative confetti. */
-    val accents = intArrayOf(rose, gold, coral, violet, sky, teal, blush, amber)
-
-    fun accentFor(seed: Int): Int = accents[((seed % accents.size) + accents.size) % accents.size]
+    fun textSize(context: Context, sp: Float): Float = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP,
+        sp,
+        context.resources.displayMetrics
+    )
 }
