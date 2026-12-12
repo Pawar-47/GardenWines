@@ -53,10 +53,25 @@ jobs:
         run: |
           set -o pipefail
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
-          status=$?
-          echo "--- Kotlin and resource errors ---"
-          grep -E '^(e|w): |error:|FAILURE:' build.log || true
-          exit $status
+
+      - name: Report compiler errors
+        if: always() && steps.check.outputs.found == 'true'
+        run: |
+          grep -E '^e: |error:|^> ' build.log | head -100 | while IFS= read -r line; do
+            if [[ "$line" =~ ^e:\ file://${GITHUB_WORKSPACE}/(.+\.kt):([0-9]+):[0-9]+\ (.*)$ ]]; then
+              echo "::error file=${BASH_REMATCH[1]},line=${BASH_REMATCH[2]}::${BASH_REMATCH[3]}"
+            else
+              echo "::error::$line"
+            fi
+          done
+
+      - name: Upload build log
+        if: always() && steps.check.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: Code/build.log
+          if-no-files-found: warn
 
       - name: Upload APK
         if: steps.check.outputs.found == 'true'
