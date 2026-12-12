@@ -39,10 +39,8 @@ jobs:
       - name: Set up Android SDK
         if: steps.check.outputs.found == 'true'
         uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
-        if: steps.check.outputs.found == 'true'
-        run: sdkmanager --install "platforms;android-35" "build-tools;34.0.0"
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0'
 
       - name: Set up Gradle 8.7
         if: steps.check.outputs.found == 'true'
