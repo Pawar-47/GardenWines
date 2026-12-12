@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.bloombound.R
 import com.bloombound.levels.LevelData
 import com.bloombound.progression.ProgressManager
 

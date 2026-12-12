@@ -39,6 +39,13 @@ object Style {
     val OUTLINE_VARIANT = Color.parseColor("#BFCAB5")
     val LOCKED = Color.parseColor("#899481")
 
+    /** A rotating botanical accent used by the painted garden backdrop. */
+    fun accentFor(index: Int): Int = ACCENTS[Math.floorMod(index, ACCENTS.size)]
+
+    private val ACCENTS = intArrayOf(
+        BLOSSOM_PINK, GOLD_SHINE, SKY_BLUE, LEAF_BRIGHT, BLOSSOM_LIGHT, GOLD_DEEP
+    )
+
     private var displayFace: Typeface? = null
     private var bodyFace: Typeface? = null
     private var strongFace: Typeface? = null

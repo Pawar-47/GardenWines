@@ -106,13 +106,14 @@ class GameplayView(
             setBackgroundResource(R.drawable.bg_vine_frame)
             setPadding(d(12f), d(12f), d(12f), d(12f))
         }
-        boardCanvas = BotanicalCanvasView(context, soundManager, onLoopSubmitted)
+        boardCanvas = BotanicalCanvasView(context, soundManager)
+        boardCanvas.onLoopSubmitted = onLoopSubmitted
         frame.addView(boardCanvas, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val daisyPositions = listOf(
-            intArrayOf(Gravity.TOP or Gravity.START),
-            intArrayOf(Gravity.TOP or Gravity.END),
-            intArrayOf(Gravity.BOTTOM or Gravity.START),
-            intArrayOf(Gravity.BOTTOM or Gravity.END)
+            Gravity.TOP or Gravity.START,
+            Gravity.TOP or Gravity.END,
+            Gravity.BOTTOM or Gravity.START,
+            Gravity.BOTTOM or Gravity.END
         )
         for (gravity in daisyPositions) {
             frame.addView(
