@@ -55,9 +55,9 @@ jobs:
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Report compiler errors
-        if: always() && steps.check.outputs.found == 'true'
+        if: failure() && steps.check.outputs.found == 'true'
         run: |
-          grep -E '^e: |error:|^> ' build.log | head -100 | while IFS= read -r line; do
+          grep -E '^e: |^> Task .* FAILED|FAILURE:' build.log | head -100 | while IFS= read -r line; do
             if [[ "$line" =~ ^e:\ file://${GITHUB_WORKSPACE}/(.+\.kt):([0-9]+):[0-9]+\ (.*)$ ]]; then
               echo "::error file=${BASH_REMATCH[1]},line=${BASH_REMATCH[2]}::${BASH_REMATCH[3]}"
             else
