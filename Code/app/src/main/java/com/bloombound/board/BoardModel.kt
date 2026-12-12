@@ -37,15 +37,21 @@ data class BoardModel(
         flowers.count { it.kind == FlowerKind.SUNFLOWER }
 
     fun bloomedSunflowerCount(): Int =
-        flowers.count { it.kind == FlowerKind.SUNFLOWER && it.state == FlowerState.BLOOMED }
+        flowers.count {
+            it.kind == FlowerKind.SUNFLOWER &&
+                (it.state == FlowerState.BLOOMING || it.state == FlowerState.BLOOMED)
+        }
 
-    /** Flowers that have fully opened; sunflowers need both loops to count. */
+    /** Flowers that have opened; a flower mid-animation already counts as bloomed. */
     fun bloomedCount(): Int =
-        flowers.count { it.state == FlowerState.BLOOMED }
+        flowers.count { isBloomed(it.state) }
 
     fun bloomedRainbowCount(): Int =
-        flowers.count { it.kind == FlowerKind.RAINBOW && it.state == FlowerState.BLOOMED }
+        flowers.count { it.kind == FlowerKind.RAINBOW && isBloomed(it.state) }
 
     fun bloomedGoldenCount(): Int =
-        flowers.count { it.kind == FlowerKind.GOLDEN && it.state == FlowerState.BLOOMED }
+        flowers.count { it.kind == FlowerKind.GOLDEN && isBloomed(it.state) }
+
+    private fun isBloomed(state: FlowerState): Boolean =
+        state == FlowerState.BLOOMING || state == FlowerState.BLOOMED
 }
