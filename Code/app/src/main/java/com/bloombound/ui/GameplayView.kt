@@ -49,7 +49,7 @@ class GameplayView(
 
     init {
         orientation = VERTICAL
-        setBackgroundResource(R.drawable.bg_conservatory)
+        background = GardenBackdropDrawable(context, 3)
 
         val dp = resources.displayMetrics.density
         fun d(v: Int) = (v * dp).toInt()

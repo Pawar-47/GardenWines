@@ -50,7 +50,7 @@ object ResultDialog {
         root.addView(TextView(context).apply {
             text = "Garden Bloomed"
             textSize = 27f
-            typeface = Typeface.create("serif", Typeface.BOLD)
+            typeface = Style.display(context)
             setTextColor(Color.parseColor("#1B3724"))
             setPadding(0, d(4), 0, d(12))
         })
@@ -200,7 +200,7 @@ object ResultDialog {
         root.addView(TextView(context).apply {
             text = "Out of Vines"
             textSize = 25f
-            typeface = Typeface.create("serif", Typeface.BOLD)
+            typeface = Style.display(context)
             setTextColor(Color.parseColor("#1B3724"))
             setPadding(0, d(4), 0, d(8))
         })

@@ -50,7 +50,7 @@ object PauseDialog {
         root.addView(TextView(context).apply {
             text = "Paused"
             textSize = 25f
-            typeface = Typeface.create("serif", Typeface.BOLD)
+            typeface = Style.display(context)
             setTextColor(Color.parseColor("#1B3724"))
             gravity = Gravity.CENTER
             setPadding(0, d(4), 0, d(14))

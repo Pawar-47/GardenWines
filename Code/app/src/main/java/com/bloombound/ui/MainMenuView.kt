@@ -24,7 +24,7 @@ class MainMenuView(
     private val playButton: Button
 
     init {
-        setBackgroundResource(R.drawable.bg_garden_menu)
+        background = GardenBackdropDrawable(context, 0)
 
         val dp = resources.displayMetrics.density
         fun d(v: Int) = (v * dp).toInt()
@@ -81,7 +81,7 @@ class MainMenuView(
         val title = TextView(context).apply {
             text = "BLOOMBOUND"
             textSize = 36f
-            typeface = Typeface.create("serif", Typeface.BOLD)
+            typeface = Style.display(context)
             setTextColor(Color.parseColor("#1B3724"))
             gravity = Gravity.CENTER
             letterSpacing = 0.04f
@@ -91,6 +91,7 @@ class MainMenuView(
         val subtitle = TextView(context).apply {
             text = context.getString(R.string.tagline)
             textSize = 15f
+            typeface = Style.body(context)
             setTextColor(Color.parseColor("#35523D"))
             gravity = Gravity.CENTER
         }
@@ -103,7 +104,7 @@ class MainMenuView(
             text = "Play"
             textSize = 17f
             isAllCaps = false
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Style.strong(context)
             setTextColor(Color.parseColor("#FAF6EE"))
             setBackgroundResource(R.drawable.bg_button_primary)
             elevation = d(6).toFloat()

@@ -28,7 +28,7 @@ object HowToPlayDialog {
         root.addView(TextView(context).apply {
             text = "Field Guide"
             textSize = 23f
-            typeface = Typeface.create("serif", Typeface.BOLD)
+            typeface = Style.display(context)
             setTextColor(Color.parseColor("#1B3724"))
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, d(14))

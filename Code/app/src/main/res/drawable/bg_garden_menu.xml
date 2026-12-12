@@ -1,8 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:startColor="#FFFDF8"
-        android:centerColor="#F5EFE1"
-        android:endColor="#DCE6CE" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Warm sky wash -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#FFF4D8"
+                android:centerColor="#F6EEDC"
+                android:endColor="#D9EBD3" />
+        </shape>
+    </item>
+    <!-- Low sun bloom behind the title -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.34"
+                android:gradientRadius="300dp"
+                android:startColor="#8CFFE2A6"
+                android:endColor="#00FFE2A6" />
+        </shape>
+    </item>
+    <!-- Garden floor haze -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#0082B879"
+                android:endColor="#5582B879" />
+        </shape>
+    </item>
+</layer-list>

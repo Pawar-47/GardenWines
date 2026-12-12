@@ -5,6 +5,7 @@ import com.bloombound.drawing.VinePath
 import com.bloombound.entities.Dewdrop
 import com.bloombound.entities.Flower
 import com.bloombound.entities.Obstacle
+import com.bloombound.levels.GardenPlanting
 import com.bloombound.levels.LevelData
 
 data class MoveUndoSnapshot(
@@ -38,9 +39,23 @@ data class GameSession(
             val obstacles = level.obstacles.mapIndexed { idx, coord ->
                 Obstacle(coord = coord, variant = (level.id + idx) % 3)
             }
+
+            // Plant every remaining patch of soil so the board opens as a full garden.
+            val occupied = HashSet<String>()
+            flowers.forEach { occupied.add(it.coord.key()) }
+            dewdrops.forEach { occupied.add(it.coord.key()) }
+            obstacles.forEach { occupied.add(it.coord.key()) }
+            val decorations = GardenPlanting.plantFor(
+                cols = level.cols,
+                rows = level.rows,
+                levelId = level.id,
+                occupied = occupied,
+                flowerCount = flowers.size
+            )
+
             return GameSession(
                 level = level,
-                board = BoardModel(level.cols, level.rows, flowers, dewdrops, obstacles),
+                board = BoardModel(level.cols, level.rows, flowers, dewdrops, obstacles, decorations),
                 completedLoops = emptyList(),
                 remainingLoops = level.maxLoops,
                 remainingVine = level.vineBudget,

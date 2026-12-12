@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/apk/res/android">
     <style name="Theme.Bloombound" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/garden_green</item>
         <item name="colorPrimaryDark">@color/garden_green_dark</item>

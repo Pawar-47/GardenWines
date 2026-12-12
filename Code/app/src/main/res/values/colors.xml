@@ -1,12 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cream_bg">#F4EFE2</color>
-    <color name="cream_panel">#FBF8F0</color>
-    <color name="cream_border">#DED4BF</color>
-    <color name="garden_green">#26653D</color>
-    <color name="garden_green_dark">#1B3724</color>
-    <color name="garden_green_soft">#4B6955</color>
-    <color name="vine_active">#348B50</color>
-    <color name="gold_star">#EBB238</color>
-    <color name="coral_warn">#B4473A</color>
+    <!-- Paper & parchment -->
+    <color name="cream_bg">#FBF4E4</color>
+    <color name="cream_panel">#FFFCF2</color>
+    <color name="cream_border">#E6D9BC</color>
+    <color name="parchment">#F6ECD6</color>
+    <color name="parchment_deep">#E9DABB</color>
+
+    <!-- Foliage -->
+    <color name="garden_green">#2E7D46</color>
+    <color name="garden_green_dark">#15301F</color>
+    <color name="garden_green_soft">#46775A</color>
+    <color name="vine_active">#3AA45C</color>
+    <color name="leaf_light">#7ECB7C</color>
+    <color name="leaf_bright">#58B96B</color>
+    <color name="moss">#9ACB84</color>
+    <color name="ink">#12291B</color>
+
+    <!-- Blossom accents -->
+    <color name="gold_star">#F2B62A</color>
+    <color name="amber">#E08B2A</color>
+    <color name="rose">#EE5C8C</color>
+    <color name="blush">#F7AEC6</color>
+    <color name="coral">#F2684A</color>
+    <color name="coral_warn">#C24A38</color>
+    <color name="sky">#4FA3E6</color>
+    <color name="sky_deep">#2B7CB0</color>
+    <color name="violet">#8E6BD8</color>
+    <color name="orchid">#C46BD8</color>
+    <color name="teal">#2FB49A</color>
+
+    <!-- Soil -->
+    <color name="soil_light">#F0E4CA</color>
+    <color name="soil_dark">#E3D3B2</color>
 </resources>

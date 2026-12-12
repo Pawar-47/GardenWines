@@ -1,20 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFF3C4">
     <item>
         <layer-list>
+            <!-- Button body: fresh leaf to deep garden green -->
             <item>
                 <shape android:shape="rectangle">
                     <gradient
                         android:angle="270"
-                        android:startColor="#367C4A"
-                        android:endColor="#255B35" />
-                    <corners android:radius="16dp" />
+                        android:startColor="#59B96B"
+                        android:centerColor="#35914F"
+                        android:endColor="#1F6337" />
+                    <corners android:radius="18dp" />
                 </shape>
             </item>
-            <item android:top="1dp" android:left="1dp" android:right="1dp">
+            <!-- Top gloss -->
+            <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="22dp">
                 <shape android:shape="rectangle">
-                    <stroke android:width="1dp" android:color="#38FFFFFF" />
-                    <corners android:radius="15dp" />
+                    <gradient
+                        android:angle="270"
+                        android:startColor="#66FFFFFF"
+                        android:endColor="#00FFFFFF" />
+                    <corners android:radius="17dp" />
+                </shape>
+            </item>
+            <!-- Rim -->
+            <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="1dp">
+                <shape android:shape="rectangle">
+                    <stroke android:width="1dp" android:color="#40FFFFFF" />
+                    <corners android:radius="17dp" />
                 </shape>
             </item>
         </layer-list>

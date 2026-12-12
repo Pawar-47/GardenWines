@@ -30,7 +30,7 @@ class LevelSelectionView(
 
     init {
         orientation = VERTICAL
-        setBackgroundResource(R.drawable.bg_conservatory)
+        background = GardenBackdropDrawable(context, 2)
 
         val dp = resources.displayMetrics.density
         fun d(v: Int) = (v * dp).toInt()
@@ -56,7 +56,7 @@ class LevelSelectionView(
         val title = TextView(context).apply {
             text = "Garden Map"
             textSize = 20f
-            typeface = Typeface.create("serif", Typeface.BOLD)
+            typeface = Style.display(context)
             setTextColor(Color.parseColor("#1B3724"))
             gravity = Gravity.CENTER
         }
@@ -112,7 +112,7 @@ class LevelSelectionView(
             chRow.addView(TextView(context).apply {
                 text = "0$chIdx. $chapterName"
                 textSize = 17f
-                typeface = Typeface.create("serif", Typeface.BOLD)
+                typeface = Style.display(context)
                 setTextColor(Color.parseColor("#1E3B28"))
             }, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
@@ -185,7 +185,7 @@ class LevelSelectionView(
                 val numView = TextView(context).apply {
                     text = lvl.id.toString()
                     textSize = 18f
-                    typeface = Typeface.create("serif", Typeface.BOLD)
+                    typeface = Style.display(context)
                     setTextColor(
                         if (unlocked) Color.parseColor("#1B3724") else Color.parseColor("#8B887E")
                     )
