@@ -16,7 +16,9 @@ data class MoveUndoSnapshot(
     val pollen: Int = 0,
     val charges: Int = 0,
     val comboBest: Int = 0,
-    val objectivesDone: Set<Int> = emptySet()
+    val objectivesDone: Set<Int> = emptySet(),
+    /** Sunflowers that had one loop at this point and still need their second. */
+    val partialKeys: Set<String> = emptySet()
 )
 
 data class GameSession(

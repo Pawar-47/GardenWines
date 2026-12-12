@@ -270,11 +270,18 @@ class GameController(initialLevel: LevelData) {
     fun undo(): Boolean {
         val last = session.undoStack.lastOrNull() ?: return false
         val restoredFlowers = session.board.flowers.map { flower ->
-            val wasBloomed = last.bloomedKeys.contains(flower.coord.key())
-            flower.copy(
-                state = if (wasBloomed) FlowerState.BLOOMED else FlowerState.BUD,
-                bloomProgress = if (wasBloomed) 1f else 0f
-            )
+            val key = flower.coord.key()
+            when {
+                last.bloomedKeys.contains(key) -> flower.copy(
+                    state = FlowerState.BLOOMED,
+                    bloomProgress = 1f
+                )
+                last.partialKeys.contains(key) -> flower.copy(
+                    state = FlowerState.PARTIAL,
+                    bloomProgress = 0.55f
+                )
+                else -> flower.copy(state = FlowerState.BUD, bloomProgress = 0f)
+            }
         }
         val restoredDewdrops = session.board.dewdrops.map { dew ->
             dew.copy(collected = last.collectedDewdropKeys.contains(dew.coord.key()))
@@ -309,7 +316,11 @@ class GameController(initialLevel: LevelData) {
     private fun currentUndoSnapshot(): MoveUndoSnapshot = MoveUndoSnapshot(
         completedLoops = session.completedLoops.toList(),
         bloomedKeys = session.board.flowers
-            .filter { it.state != FlowerState.BUD }
+            .filter { it.state == FlowerState.BLOOMED || it.state == FlowerState.BLOOMING }
+            .map { it.coord.key() }
+            .toSet(),
+        partialKeys = session.board.flowers
+            .filter { it.state == FlowerState.PARTIAL }
             .map { it.coord.key() }
             .toSet(),
         collectedDewdropKeys = session.board.dewdrops
