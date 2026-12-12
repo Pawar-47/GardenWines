@@ -166,11 +166,13 @@ class MainMenuView(
         )
         row.addView(TextView(context).apply {
             text = label
-            textSize = 14f
+            textSize = 13f
             typeface = Style.body(context)
             setTextColor(Style.PARCHMENT_INK)
+            includeFontPadding = false
+            isSingleLine = true
         })
-        val params = LinearLayout.LayoutParams(d(240f), d(44f))
+        val params = LinearLayout.LayoutParams(d(240f), d(46f))
         params.topMargin = d(8f)
         row.layoutParams = params
         return row

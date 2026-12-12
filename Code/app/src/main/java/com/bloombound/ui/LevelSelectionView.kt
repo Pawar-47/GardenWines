@@ -48,10 +48,12 @@ class LevelSelectionView(
         }
         plaque.addView(TextView(context).apply {
             text = "Garden Map"
-            textSize = 26f
+            textSize = 20f
             typeface = Style.display(context)
             setTextColor(Style.ON_SURFACE)
             gravity = Gravity.CENTER
+            includeFontPadding = false
+            isSingleLine = true
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         header.addView(plaque, LinearLayout.LayoutParams(0, d(46f), 1f).apply {
             marginStart = d(8f)
@@ -138,15 +140,15 @@ class LevelSelectionView(
     private inner class MapView : View(context) {
 
         private val spots = listOf(
-            floatArrayOf(0.82f, 0.76f),
-            floatArrayOf(0.58f, 0.66f),
-            floatArrayOf(0.46f, 0.52f),
-            floatArrayOf(0.56f, 0.40f),
-            floatArrayOf(0.82f, 0.30f),
-            floatArrayOf(0.86f, 0.19f),
-            floatArrayOf(0.74f, 0.10f),
-            floatArrayOf(0.56f, 0.03f),
-            floatArrayOf(0.32f, 0.06f)
+            floatArrayOf(0.84f, 0.85f),
+            floatArrayOf(0.54f, 0.77f),
+            floatArrayOf(0.24f, 0.67f),
+            floatArrayOf(0.28f, 0.53f),
+            floatArrayOf(0.58f, 0.46f),
+            floatArrayOf(0.82f, 0.37f),
+            floatArrayOf(0.62f, 0.26f),
+            floatArrayOf(0.36f, 0.18f),
+            floatArrayOf(0.18f, 0.06f)
         )
 
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG)

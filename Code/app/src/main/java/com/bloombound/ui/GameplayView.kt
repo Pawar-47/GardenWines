@@ -61,10 +61,12 @@ class GameplayView(
         val plaque = FrameLayout(context).apply { setBackgroundResource(R.drawable.bg_plaque_level) }
         levelTitle = TextView(context).apply {
             text = "Level 1"
-            textSize = 26f
+            textSize = 22f
             typeface = Style.display(context)
             setTextColor(Style.ON_SURFACE)
             gravity = Gravity.CENTER
+            includeFontPadding = false
+            isSingleLine = true
         }
         plaque.addView(levelTitle, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         header.addView(plaque, LinearLayout.LayoutParams(0, d(46f), 1f).apply {
@@ -86,17 +88,21 @@ class GameplayView(
             LinearLayout.LayoutParams(d(26f), d(26f)).apply { marginEnd = d(8f) }
         )
         objectiveText = TextView(context).apply {
-            textSize = 16f
+            textSize = 14f
             typeface = Style.body(context)
             setTextColor(Style.PARCHMENT_INK)
             maxLines = 1
+            includeFontPadding = false
+            ellipsize = android.text.TextUtils.TruncateAt.END
         }
         objective.addView(objectiveText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         bloomCounter = TextView(context).apply {
             text = "0 / 25"
-            textSize = 16f
+            textSize = 14f
             typeface = Style.mono(context)
             setTextColor(Style.PARCHMENT_INK)
+            includeFontPadding = false
+            isSingleLine = true
         }
         objective.addView(bloomCounter)
         addView(objective, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -213,7 +219,7 @@ class GameplayView(
         dock.addView(dockButton(BloomIconView.Kind.UNDO, "Undo", Style.PARCHMENT_INK))
         dock.addView(dockButton(BloomIconView.Kind.REFRESH, "Restart", Style.PARCHMENT_INK))
 
-        addView(dock, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, d(58f)).apply {
+        addView(dock, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, d(68f)).apply {
             topMargin = d(8f)
         })
     }
@@ -272,15 +278,19 @@ class GameplayView(
         cell.addView(icon(kind, tint))
         cell.addView(TextView(context).apply {
             text = label
-            textSize = 11f
+            textSize = 10f
             typeface = Style.body(context)
             setTextColor(Style.PARCHMENT_INK)
+            includeFontPadding = false
+            isSingleLine = true
         })
         val count = TextView(context).apply {
             text = "(0)"
-            textSize = 11f
+            textSize = 10f
             typeface = Style.body(context)
             setTextColor(Style.WOOD_MID)
+            includeFontPadding = false
+            isSingleLine = true
         }
         when {
             booster != null -> boostCounts.add(count)
@@ -301,6 +311,7 @@ class GameplayView(
     }
 
     fun bindSession(session: GameSession, totalLevels: Int) {
+        boardCanvas.setSession(session)
         levelTitle.text = "Level ${session.level.id}"
         val bloomed = session.board.bloomedCount()
         val required = session.level.requiredFlowerCount
