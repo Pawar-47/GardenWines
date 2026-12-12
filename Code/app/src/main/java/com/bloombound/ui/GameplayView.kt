@@ -69,12 +69,12 @@ class GameplayView(
             isSingleLine = true
         }
         plaque.addView(levelTitle, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        header.addView(plaque, LinearLayout.LayoutParams(0, d(46f), 1f).apply {
+        header.addView(plaque, LinearLayout.LayoutParams(0, d(52f), 1f).apply {
             marginStart = d(8f)
             marginEnd = d(8f)
         })
         header.addView(roundButton(BloomIconView.Kind.PAUSE, onPauseClick))
-        addView(header, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, d(48f)))
+        addView(header, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, d(52f)))
 
         // ---- Objective banner
         val objective = LinearLayout(context).apply {
@@ -112,7 +112,7 @@ class GameplayView(
         // ---- Board in its vine frame, with white daisies on the corners
         val frame = FrameLayout(context).apply {
             setBackgroundResource(R.drawable.bg_vine_frame)
-            setPadding(d(12f), d(12f), d(12f), d(12f))
+            setPadding(d(6f), d(6f), d(6f), d(6f))
         }
         boardCanvas = BotanicalCanvasView(context, soundManager)
         boardCanvas.onLoopSubmitted = onLoopSubmitted
@@ -219,7 +219,7 @@ class GameplayView(
         dock.addView(dockButton(BloomIconView.Kind.UNDO, "Undo", Style.PARCHMENT_INK))
         dock.addView(dockButton(BloomIconView.Kind.REFRESH, "Restart", Style.PARCHMENT_INK))
 
-        addView(dock, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, d(68f)).apply {
+        addView(dock, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, d(76f)).apply {
             topMargin = d(8f)
         })
     }
@@ -264,7 +264,7 @@ class GameplayView(
             gravity = Gravity.CENTER
             setBackgroundResource(R.drawable.bg_parchment_panel)
             isClickable = true
-            setPadding(d(2f), d(4f), d(2f), d(4f))
+            setPadding(d(2f), d(6f), d(2f), d(6f))
             setOnClickListener {
                 press(this)
                 when {

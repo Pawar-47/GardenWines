@@ -79,6 +79,9 @@ class BoardRenderer {
     private val path = Path()
     private val rect = RectF()
 
+    private var soilTile: android.graphics.Bitmap? = null
+    private var soilTileSize = 0
+
     private val soilLight = Color.parseColor("#9B6734")
     private val soilMid = Color.parseColor("#754920")
     private val soilDark = Color.parseColor("#5C3818")
@@ -140,26 +143,16 @@ class BoardRenderer {
         stroke.color = soilGap
         canvas.drawRoundRect(rect, cell * 0.16f, cell * 0.16f, stroke)
 
-        // Soil tiles
-        fill.shader = null
+        // Soil tiles, drawn from one cached bitmap so a frame allocates nothing
+        val tile = tileBitmap(cell)
         for (r in 0 until rows) {
             for (c in 0 until cols) {
-                val x = left + c * cell + gap
-                val y = top + r * cell + gap
-                rect.set(x, y, x + cell - gap * 2f, y + cell - gap * 2f)
-                fill.shader = RadialGradient(
-                    rect.centerX(),
-                    rect.top + rect.height() * 0.35f,
-                    rect.width() * 0.85f,
-                    intArrayOf(soilLight, soilMid, soilDark),
-                    floatArrayOf(0f, 0.6f, 1f),
-                    Shader.TileMode.CLAMP
+                canvas.drawBitmap(
+                    tile,
+                    left + c * cell + (cell - tile.width) / 2f,
+                    top + r * cell + (cell - tile.height) / 2f,
+                    null
                 )
-                canvas.drawRoundRect(rect, cell * 0.12f, cell * 0.12f, fill)
-                fill.shader = null
-                stroke.strokeWidth = 1.5f
-                stroke.color = soilGap
-                canvas.drawRoundRect(rect, cell * 0.12f, cell * 0.12f, stroke)
             }
         }
 
@@ -173,8 +166,7 @@ class BoardRenderer {
                 if (index == 0) path.moveTo(px, py) else path.lineTo(px, py)
             }
             path.close()
-            fill.color = Color.argb(66, 255, 216, 77)
-            canvas.drawPath(path, fill)
+            // Only the vine and its blooms colour the board; the soil stays soil
         }
 
         // Rocks
@@ -349,19 +341,23 @@ class BoardRenderer {
         }
 
         stroke.pathEffect = null
-        stroke.strokeWidth = (cell * 0.13f).coerceAtLeast(7f)
-        stroke.color = Color.argb(70, 37, 25, 15)
+        stroke.strokeWidth = (cell * 0.085f).coerceAtLeast(5f)
+        stroke.color = Color.argb(60, 37, 25, 15)
         canvas.save()
-        canvas.translate(0f, cell * 0.03f)
+        canvas.translate(0f, cell * 0.025f)
         canvas.drawPath(path, stroke)
         canvas.restore()
 
-        stroke.strokeWidth = (cell * 0.12f).coerceAtLeast(6f)
+        stroke.strokeWidth = (cell * 0.10f).coerceAtLeast(4.5f)
         stroke.color = shadow
         canvas.drawPath(path, stroke)
 
-        stroke.strokeWidth = (cell * 0.075f).coerceAtLeast(4f)
+        stroke.strokeWidth = (cell * 0.062f).coerceAtLeast(3f)
         stroke.color = green
+        canvas.drawPath(path, stroke)
+
+        stroke.strokeWidth = (cell * 0.026f).coerceAtLeast(1.4f)
+        stroke.color = Style.LEAF_GLOW
         canvas.drawPath(path, stroke)
 
         // Leaves along the vine
@@ -376,6 +372,35 @@ class BoardRenderer {
             val side = if (index % 2 == 0) 1f else -1f
             leaf(canvas, ax + (bx - ax) * 0.5f, ay + (by - ay) * 0.5f, angle + side * 52f, cell * 0.17f)
         }
+    }
+
+    private fun tileBitmap(cell: Float): android.graphics.Bitmap {
+        val size = cell.toInt().coerceAtLeast(8)
+        val cached = soilTile
+        if (cached != null && soilTileSize == size) return cached
+
+        val image = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        val inset = (size * 0.03f).coerceAtLeast(1f)
+        val box = RectF(inset, inset, size - inset, size - inset)
+        val tile = Paint(Paint.ANTI_ALIAS_FLAG)
+        tile.shader = RadialGradient(
+            size / 2f,
+            size * 0.35f,
+            size * 0.85f,
+            intArrayOf(soilLight, soilMid, soilDark),
+            floatArrayOf(0f, 0.6f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(box, size * 0.12f, size * 0.12f, tile)
+        tile.shader = null
+        tile.style = Paint.Style.STROKE
+        tile.strokeWidth = 1.5f
+        tile.color = soilGap
+        canvas.drawRoundRect(box, size * 0.12f, size * 0.12f, tile)
+        soilTile = image
+        soilTileSize = size
+        return image
     }
 
     private fun leaf(canvas: Canvas, x: Float, y: Float, angleDeg: Float, size: Float) {
